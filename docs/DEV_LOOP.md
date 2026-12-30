@@ -38,6 +38,8 @@ make -C server gate        # lint + format check + tests + client tests
 3. `pytest` — the full API suite, including the oversell race test.
 4. `node --test client/tests` — the client's pure logic (escaping and formatting).
 
+Dependency changes also run `make -C server audit` (known-vulnerability scan). CI runs it on every push.
+
 ## 4. Verify the behaviour, not just the tests
 
 Tests are necessary, not sufficient. For anything that changes what a visitor
