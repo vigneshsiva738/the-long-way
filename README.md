@@ -1,28 +1,52 @@
-# The Long Way — travel platform (full stack)
+# The Long Way
 
-Previously this repo was only the marketing page. It is now a complete
-product: a cinematic front-end **plus** a booking backend with real inventory,
-payments, refunds, reviews and an admin API.
+Small-group adventure travel platform — a cinematic marketing site and a
+production-shaped booking API, in one monorepo.
 
 ```
-travel-site/
-├── index.html        ← landing page (now API-driven)
-├── styles.css
-├── script.js         ← catalogue hydration + all original interactions
-├── booking.js        ← checkout, auth, my-bookings, newsletter
-├── assets/           ← 8 generated destination images
-├── backend/          ← FastAPI app, tests, docs  (see backend/README.md)
-├── Dockerfile
-└── docker-compose.yml
+the-long-way/
+├── client/                  # static front end (no build step)
+│   ├── index.html           # landing page: hero, search dock, journeys, trip finder…
+│   ├── styles.css           # design system (midnight / bone / signal lime)
+│   ├── script.js            # catalogue hydration + page interactions
+│   ├── booking.js           # checkout, auth, "my bookings", newsletter
+│   └── assets/              # 8 destination photographs
+│
+├── server/                  # FastAPI application
+│   ├── app/
+│   │   ├── main.py          # app factory, middleware, serves ../client
+│   │   ├── config.py        # env-driven settings (dev → prod)
+│   │   ├── database.py      # SQLAlchemy engine/session (SQLite or Postgres)
+│   │   ├── models.py        # users, trips, departures, bookings, payments…
+│   │   ├── schemas.py       # Pydantic contracts
+│   │   ├── security.py      # bcrypt, JWT, refresh-token hashing, HMAC
+│   │   ├── errors.py        # one error envelope for the whole API
+│   │   ├── deps.py          # auth / roles / pagination dependencies
+│   │   ├── ratelimit.py     # per-IP limits on abuse-prone routes
+│   │   ├── seed.py          # idempotent demo catalogue + staff user
+│   │   ├── routers/         # auth, trips, bookings, webhooks, admin, ops
+│   │   └── services/        # pricing, booking engine, payments, email, catalogue
+│   ├── tests/               # 53 pytest cases (incl. an oversell race)
+│   ├── requirements.txt
+│   ├── Makefile
+│   ├── openapi.json
+│   └── README.md            # API deep-dive (design, security, production checklist)
+│
+├── Dockerfile               # one image: API + client on :8001
+├── docker-compose.yml       # API + Postgres
+└── .env.example             # copy to server/.env
 ```
 
-## Run it
+## Quick start (one command set)
 
 ```bash
-cd backend
+cd server
+python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --host 0.0.0.0 --port 8001
 ```
+
+The API also serves `../client`, so a single origin gives you:
 
 | URL | What |
 | --- | --- |
@@ -30,37 +54,60 @@ uvicorn app.main:app --host 0.0.0.0 --port 8001
 | `http://localhost:8001/docs` | Swagger UI for all 44 API operations |
 | `http://localhost:8001/api/v1/health` | liveness probe |
 
-Seeded on first boot: 6 journeys × 3 departures, 2 promo codes, 3 published
-reviews and staff login `ops@thelongway.co` / `ChangeMe2027!`
-(customer demo: `maya@example.com` / `Traveller2027!`).
+First boot seeds 6 journeys × 3 departures, 2 promo codes, 3 published reviews:
+
+* admin — `ops@thelongway.co` / `ChangeMe2027!`
+* customer — `maya@example.com` / `Traveller2027!`
+
+## Split hosting (client and server apart)
+
+The client is plain HTML/CSS/JS — drop `client/` on Netlify, Vercel, S3 or
+GitHub Pages and point it at any API URL:
+
+```html
+<!-- client/index.html -->
+<html lang="en" data-api-base="https://api.your-domain.com/api/v1">
+```
+
+or, before the scripts load: `window.TLW_API_BASE = 'https://api.your-domain.com/api/v1';`
+
+On the server side set `SERVE_FRONTEND=false`, and add the client's origin to
+`CORS_ORIGINS`. With no API reachable the client falls back to its built-in
+static catalogue, so the page still works as a brochure.
+
+### Deploy the API
+
+```bash
+export JWT_SECRET=$(python -c "import secrets; print(secrets.token_urlsafe(48))")
+export POSTGRES_PASSWORD=…  ADMIN_PASSWORD=…  ADMIN_EMAIL=…
+docker compose up --build -d
+```
 
 ## What the backend does
 
-* **Auth** — bcrypt + JWT access tokens with rotating refresh tokens stored hashed.
-* **Inventory** — atomic seat holds (`seats_taken + n <= capacity`), no overselling;
-  a 10-thread race test proves it.
+* **Auth** — bcrypt + JWT access tokens with rotating refresh tokens stored hashed
+* **Inventory** — atomic seat holds (`seats_taken + n <= capacity`), verified by a
+  10-thread race test so a departure can never be oversold
 * **Pricing** — quotes with promo codes (percent/fixed, trip-scoped, capped),
-  basis-point tax, deposit option, policy snapshot per booking.
-* **Payments** — provider-agnostic intents, sandbox checkout, HMAC-signed and
-  replay-safe webhooks, partial/full refunds.
-* **Cancellation** — policy bands (60+ days full, 30–59 half, <30 none) auto-refunded
-  and seats returned to inventory.
-* **Reviews** — verified-purchase only, moderated, ratings recalculated.
-* **Admin** — revenue dashboard, booking search, refunds, trip/departure/promo CRUD,
-  moderation queue, audit trail, maintenance jobs.
-* **Ops** — request IDs, structured logs, security headers, rate limits, health/ready,
-  53 passing tests, Docker + compose, OpenAPI export.
+  basis-point tax, deposit options, policy snapshot per booking
+* **Payments** — provider-agnostic intents, sandbox checkout, HMAC-signed
+  idempotent webhooks, partial and full refunds
+* **Cancellation** — policy bands (60+ days full, 30–59 half, <30 none) refunded
+  automatically, seats returned to inventory
+* **Reviews** — verified-purchase only, moderated, ratings recalculated
+* **Admin** — revenue/occupancy dashboard, booking search, refunds,
+  trip/departure/promo CRUD, moderation queue, audit trail, maintenance jobs
+* **Ops** — request IDs, structured logs, security headers, rate limits,
+  health/ready probes, 53 tests, Docker image, OpenAPI export
 
-Helpers: `POST /api/v1/quotes` for price previews, `GET /api/v1/trips/{slug}/availability?month=YYYY-MM`
-for the availability calendar, `GET /api/v1/bookings/{reference}/receipt` for receipts.
+Full details, endpoint table and production checklist: [`server/README.md`](server/README.md).
 
-## Try the flow in the browser
+## Try the booking flow
 
-1. Open a journey card → **Check Dates** → pick a departure.
-2. Watch the live quote update: travellers, promo `LONGWAY10`, tax, deposit.
-3. Fill name/email/password → **Reserve & pay** (sandbox card always approves).
-4. You get a `TLW-XXXXXX` reference; **View my bookings** to see it, then cancel
-   to watch the policy refund land.
+1. Open a journey card → **Check Dates** → pick a departure
+2. Watch the live quote (travellers, promo `LONGWAY10`, tax, deposit option)
+3. Fill name/email/password → **Reserve & pay** (sandbox card always approves)
+4. You get a `TLW-XXXXXX` reference — **View my bookings** to cancel and see the
+   policy refund calculated
 
-The page degrades gracefully: with no API reachable (e.g. opening `index.html`
-from disk) it falls back to the static catalogue.
+Photography in `client/assets/` is AI-generated for demonstration purposes.

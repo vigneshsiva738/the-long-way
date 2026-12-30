@@ -17,6 +17,7 @@ services:
       ADMIN_PASSWORD: ${ADMIN_PASSWORD:?set ADMIN_PASSWORD}
       TAX_RATE_BPS: "800"
       BOOKING_HOLD_MINUTES: "30"
+      SERVE_FRONTEND: "true"
     depends_on:
       db:
         condition: service_healthy

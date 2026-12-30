@@ -9,8 +9,9 @@ import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent          # /backend
-PROJECT_ROOT = BASE_DIR.parent                             # /travel-site
+BASE_DIR = Path(__file__).resolve().parent.parent          # <repo>/server
+PROJECT_ROOT = BASE_DIR.parent                             # <repo>
+CLIENT_DIR = Path(os.getenv("CLIENT_DIR", PROJECT_ROOT / "client"))
 DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
 
 
@@ -78,6 +79,7 @@ class Settings:
     admin_password: str = os.getenv("ADMIN_PASSWORD", "ChangeMe2027!")
     seed_on_startup: bool = _bool("SEED_ON_STARTUP", True)
     serve_frontend: bool = _bool("SERVE_FRONTEND", True)
+    client_dir: str = str(CLIENT_DIR)
     log_level: str = os.getenv("LOG_LEVEL", "INFO")
 
     @property

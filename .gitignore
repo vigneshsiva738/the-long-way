@@ -7,7 +7,7 @@ __pycache__/
 venv/
 
 # Local database & runtime data (seeded automatically on boot)
-backend/data/
+server/data/
 *.db
 *.db-wal
 *.db-shm
@@ -15,7 +15,7 @@ backend/data/
 # Secrets / local env
 .env
 .env.local
-backend/.env
+server/.env
 
 # OS / editors
 .DS_Store

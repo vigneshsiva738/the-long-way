@@ -1,43 +1,31 @@
-# The Long Way — Full Stack
+# The Long Way — API (`server/`)
 
-Small-group adventure travel platform: a cinematic marketing site **plus** a
-production-shaped booking backend (auth, inventory, payments, refunds,
-reviews, admin, webhooks, tests).
+Booking backend for The Long Way: auth, inventory, payments, refunds, reviews,
+admin, webhooks and tests. The static front end lives in [`../client`](../client)
+and is served by this app in single-origin deployments.
 
 ```
-travel-site/
-├── index.html  styles.css  script.js  booking.js   ← marketing site (same-origin)
-├── assets/                                        ← generated imagery
-├── Dockerfile  docker-compose.yml                 ← container deploy
-└── backend/
-    ├── app/
-    │   ├── main.py            app factory, middleware, static frontend mount
-    │   ├── config.py          env-driven settings (dev → prod)
-    │   ├── database.py        SQLAlchemy engine/session (SQLite or Postgres)
-    │   ├── models.py          users, trips, departures, bookings, payments…
-    │   ├── schemas.py         Pydantic request/response contracts
-    │   ├── security.py        bcrypt, JWT, refresh-token hashing, HMAC
-    │   ├── errors.py          one error envelope for the whole API
-    │   ├── deps.py            auth/role/pagination dependencies
-    │   ├── ratelimit.py       per-IP limits on abuse-prone routes
-    │   ├── seed.py            idempotent demo catalogue + staff user
-    │   ├── routers/           auth, trips, bookings, webhooks, admin, ops
-    │   └── services/          pricing, booking engine, payments, email, catalogue
-    ├── tests/                 53 pytest cases (incl. oversell race)
-    ├── requirements.txt
-    └── .env.example
+the-long-way/
+├── client/                    # static front end (no build step)
+│   ├── index.html  styles.css  script.js  booking.js
+│   └── assets/                # generated imagery
+├── server/                    # ← you are here
+│   ├── app/  tests/  requirements.txt  Makefile  openapi.json
+│   └── README.md
+├── Dockerfile                 # one image: API + client on :8001
+└── docker-compose.yml         # API + Postgres
 ```
 
 ## Quick start
 
 ```bash
-cd backend
+cd server
 python -m venv .venv && source .venv/bin/activate
 pip install -r requirements.txt
 uvicorn app.main:app --reload --port 8001 --host 0.0.0.0
 ```
 
-* Site: <http://localhost:8001>
+* Site (`../client`): <http://localhost:8001>
 * OpenAPI / Swagger: <http://localhost:8001/docs>
 * ReDoc: <http://localhost:8001/redoc>
 
@@ -100,7 +88,8 @@ enforced by database CHECK constraints as well as Pydantic.
 
 ## Frontend wiring
 
-`booking.js` talks to the API on the same origin:
+`../client/booking.js` talks to the API on the same origin (configurable via
+`<html data-api-base>` for split hosting):
 
 * journey cards hydrate from `GET /trips` (falls back to the static catalogue if
   the API is offline, so the page still works as a pure static site),
@@ -114,7 +103,7 @@ enforced by database CHECK constraints as well as Pydantic.
 ## Tests
 
 ```bash
-cd backend && python -m pytest -q      # 53 passed
+cd server && python -m pytest -q      # 53 passed
 ```
 
 Coverage includes auth rotation, catalogue filters, quote maths, idempotent

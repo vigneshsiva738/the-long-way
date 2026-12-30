@@ -9,6 +9,7 @@ import logging
 import time
 import uuid
 from contextlib import asynccontextmanager
+from pathlib import Path
 
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
@@ -18,7 +19,7 @@ from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from .config import PROJECT_ROOT, settings
+from .config import CLIENT_DIR, settings
 from .database import SessionLocal, init_db
 from .errors import register_error_handlers
 from .ratelimit import limiter
@@ -128,32 +129,41 @@ def create_app() -> FastAPI:
 
 
 def _mount_frontend(app: FastAPI) -> None:
-    """Serve the marketing site from the same origin in dev/demo deployments."""
+    """Serve `client/` from the same origin (single-origin dev/demo deployments).
+
+    Set SERVE_FRONTEND=false to run the API headless, e.g. when the static
+    client is hosted on Netlify/Vercel and points at this API by URL.
+    """
     if not settings.serve_frontend:
         return
-    assets_dir = PROJECT_ROOT / "assets"
-    index = PROJECT_ROOT / "index.html"
+    client_dir = Path(settings.client_dir)
+    index = client_dir / "index.html"
+    if not index.exists():
+        log.warning("client_build_missing", extra={"client_dir": str(client_dir)})
+        return
+
+    assets_dir = client_dir / "assets"
     if assets_dir.is_dir():
         app.mount("/assets", StaticFiles(directory=assets_dir), name="assets")
-    for name in ("styles.css", "script.js", "booking.js"):
-        path = PROJECT_ROOT / name
-        if path.exists():
-            app.add_api_route(f"/{name}", _file_route(path), include_in_schema=False)
 
-    if index.exists():
-        @app.get("/", include_in_schema=False)
-        def homepage():
-            return FileResponse(index, headers={"Cache-Control": "no-cache"})
+    # Top-level static files (styles.css, script.js, booking.js, icons…)
+    for entry in sorted(client_dir.iterdir()):
+        if entry.is_file() and entry.name != "index.html":
+            app.add_api_route(f"/{entry.name}", _file_route(entry), include_in_schema=False)
 
-        @app.get("/{full_path:path}", include_in_schema=False)
-        def spa_fallback(full_path: str):
-            if full_path.startswith(("api/", "docs", "openapi", "redoc")):
-                return JSONResponse({"error": {"code": "not_found", "message": "No such endpoint."}},
-                                    status_code=404)
-            candidate = (PROJECT_ROOT / full_path)
-            if candidate.is_file() and PROJECT_ROOT in candidate.resolve().parents:
-                return FileResponse(candidate)
-            return FileResponse(index, headers={"Cache-Control": "no-cache"})
+    @app.get("/", include_in_schema=False)
+    def homepage():
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
+
+    @app.get("/{full_path:path}", include_in_schema=False)
+    def spa_fallback(full_path: str):
+        if full_path.startswith(("api/", "docs", "openapi", "redoc")):
+            return JSONResponse({"error": {"code": "not_found", "message": "No such endpoint."}},
+                                status_code=404)
+        candidate = (client_dir / full_path).resolve()
+        if candidate.is_file() and client_dir.resolve() in candidate.parents:
+            return FileResponse(candidate)
+        return FileResponse(index, headers={"Cache-Control": "no-cache"})
 
 
 def _file_route(path):

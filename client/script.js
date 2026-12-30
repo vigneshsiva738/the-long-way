@@ -3,7 +3,11 @@
 
   const $ = (sel, ctx = document) => ctx.querySelector(sel);
   const $$ = (sel, ctx = document) => Array.from(ctx.querySelectorAll(sel));
-  const API_BASE = '/api/v1';
+  // Override for split hosting: <html data-api-base="https://api.example.com/api/v1">
+  // or set window.TLW_API_BASE before this script loads.
+  const API_BASE = window.TLW_API_BASE
+    || document.documentElement.dataset.apiBase
+    || '/api/v1';
 
   /* ---------- Toast ---------- */
   const toastEl = $('#toast');
