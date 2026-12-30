@@ -3,6 +3,7 @@
 Run locally:  uvicorn app.main:app --reload --port 8001   (from /backend)
 Docs:         http://localhost:8001/docs
 """
+
 from __future__ import annotations
 
 import logging
@@ -19,7 +20,7 @@ from fastapi.staticfiles import StaticFiles
 from slowapi.errors import RateLimitExceeded
 from starlette.middleware.base import BaseHTTPMiddleware
 
-from .config import CLIENT_DIR, settings
+from .config import settings
 from .database import SessionLocal, init_db
 from .errors import register_error_handlers
 from .ratelimit import limiter
@@ -54,8 +55,13 @@ class RequestContextMiddleware(BaseHTTPMiddleware):
         if request.url.path.startswith(settings.api_prefix):
             log.info(
                 "request",
-                extra={"request_id": request_id, "method": request.method,
-                       "path": request.url.path, "status": response.status_code, "ms": duration_ms},
+                extra={
+                    "request_id": request_id,
+                    "method": request.method,
+                    "path": request.url.path,
+                    "status": response.status_code,
+                    "ms": duration_ms,
+                },
             )
         return response
 
@@ -66,6 +72,7 @@ async def lifespan(app: FastAPI):
     init_db()
     if settings.seed_on_startup:
         from .seed import ensure_admin, seed_if_empty
+
         with SessionLocal() as session:
             created = seed_if_empty(session)
             ensure_admin(session)
@@ -114,10 +121,14 @@ def create_app() -> FastAPI:
         request_id = getattr(request.state, "request_id", "-")
         return JSONResponse(
             status_code=429,
-            content={"error": {"code": "rate_limited",
-                               "message": "Too many requests. Please slow down.",
-                               "details": {"limit": str(exc.detail)},
-                               "request_id": request_id}},
+            content={
+                "error": {
+                    "code": "rate_limited",
+                    "message": "Too many requests. Please slow down.",
+                    "details": {"limit": str(exc.detail)},
+                    "request_id": request_id,
+                }
+            },
             headers={"Retry-After": "60"},
         )
 
@@ -158,8 +169,9 @@ def _mount_frontend(app: FastAPI) -> None:
     @app.get("/{full_path:path}", include_in_schema=False)
     def spa_fallback(full_path: str):
         if full_path.startswith(("api/", "docs", "openapi", "redoc")):
-            return JSONResponse({"error": {"code": "not_found", "message": "No such endpoint."}},
-                                status_code=404)
+            return JSONResponse(
+                {"error": {"code": "not_found", "message": "No such endpoint."}}, status_code=404
+            )
         candidate = (client_dir / full_path).resolve()
         if candidate.is_file() and client_dir.resolve() in candidate.parents:
             return FileResponse(candidate)
@@ -169,6 +181,7 @@ def _mount_frontend(app: FastAPI) -> None:
 def _file_route(path):
     def _serve():
         return FileResponse(path, headers={"Cache-Control": "no-cache"})
+
     return _serve
 
 

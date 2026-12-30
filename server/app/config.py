@@ -3,14 +3,15 @@
 Everything is driven by environment variables so the same image runs in
 local dev, staging and production. Defaults are dev-safe only.
 """
+
 from __future__ import annotations
 
 import os
 from dataclasses import dataclass, field
 from pathlib import Path
 
-BASE_DIR = Path(__file__).resolve().parent.parent          # <repo>/server
-PROJECT_ROOT = BASE_DIR.parent                             # <repo>
+BASE_DIR = Path(__file__).resolve().parent.parent  # <repo>/server
+PROJECT_ROOT = BASE_DIR.parent  # <repo>
 CLIENT_DIR = Path(os.getenv("CLIENT_DIR", PROJECT_ROOT / "client"))
 DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
 
@@ -57,7 +58,7 @@ class Settings:
 
     # Commerce --------------------------------------------------------------
     currency: str = os.getenv("CURRENCY", "USD")
-    tax_rate_bps: int = _int("TAX_RATE_BPS", 800)          # 8.00 %
+    tax_rate_bps: int = _int("TAX_RATE_BPS", 800)  # 8.00 %
     deposit_rate_bps: int = _int("DEPOSIT_RATE_BPS", 2000)  # 20.00 % deposit option
     booking_hold_minutes: int = _int("BOOKING_HOLD_MINUTES", 30)
     payment_provider: str = os.getenv("PAYMENT_PROVIDER", "sandbox")
@@ -67,11 +68,17 @@ class Settings:
     refund_tiers: tuple[tuple[int, int], ...] = ((60, 10000), (30, 5000), (0, 0))
 
     # Ops -------------------------------------------------------------------
-    cors_origins: list[str] = field(default_factory=lambda: _list(
-        "CORS_ORIGINS",
-        ["http://localhost:8001", "http://127.0.0.1:8001",
-         "http://localhost:5500", "http://127.0.0.1:5500"],
-    ))
+    cors_origins: list[str] = field(
+        default_factory=lambda: _list(
+            "CORS_ORIGINS",
+            [
+                "http://localhost:8001",
+                "http://127.0.0.1:8001",
+                "http://localhost:5500",
+                "http://127.0.0.1:5500",
+            ],
+        )
+    )
     rate_limit_auth: str = os.getenv("RATE_LIMIT_AUTH", "20/minute")
     rate_limit_write: str = os.getenv("RATE_LIMIT_WRITE", "60/minute")
     rate_limit_public: str = os.getenv("RATE_LIMIT_PUBLIC", "240/minute")

@@ -5,6 +5,7 @@ run end-to-end without a merchant account. The interface (intent + client
 secret + signed webhooks + refunds) mirrors Stripe, so dropping in the real
 SDK is a matter of implementing the same four methods.
 """
+
 from __future__ import annotations
 
 import logging
@@ -62,13 +63,19 @@ class SandboxProvider(PaymentProvider):
         )
 
     def confirm_intent(self, provider_ref: str, *, method: str) -> Intent:
-        return Intent(provider_ref=provider_ref, client_secret="", status="succeeded",
-                      amount_cents=0, currency=settings.currency)
+        return Intent(
+            provider_ref=provider_ref,
+            client_secret="",
+            status="succeeded",
+            amount_cents=0,
+            currency=settings.currency,
+        )
 
     def refund(self, provider_ref: str, amount_cents: int) -> Refund:
         log.info("payment_refunded", extra={"payment": provider_ref, "amount": amount_cents})
-        return Refund(provider_ref=f"sbx_re_{secrets.token_hex(8)}", status="succeeded",
-                      amount_cents=amount_cents)
+        return Refund(
+            provider_ref=f"sbx_re_{secrets.token_hex(8)}", status="succeeded", amount_cents=amount_cents
+        )
 
 
 class StripeProvider(PaymentProvider):  # pragma: no cover - integration seam

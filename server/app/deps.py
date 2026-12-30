@@ -1,4 +1,5 @@
 """Shared dependencies: authentication, roles, pagination."""
+
 from __future__ import annotations
 
 from typing import Annotated
@@ -33,9 +34,9 @@ def get_current_user(
     try:
         payload = decode_token(credentials.credentials, expected_type=ACCESS)
     except jwt.ExpiredSignatureError:
-        raise _unauthorized("Your session expired. Please sign in again.")
+        raise _unauthorized("Your session expired. Please sign in again.") from None
     except jwt.InvalidTokenError:
-        raise _unauthorized("Invalid token.")
+        raise _unauthorized("Invalid token.") from None
 
     user = db.get(User, payload.get("sub"))
     if user is None or not user.is_active:
@@ -99,8 +100,11 @@ def idempotency_key(request: Request) -> str | None:
         return None
     key = raw.strip()
     if not 8 <= len(key) <= 80:
-        raise AuthError("Idempotency-Key must be 8-80 characters.", status_code=status.HTTP_400_BAD_REQUEST,
-                        code="invalid_idempotency_key")
+        raise AuthError(
+            "Idempotency-Key must be 8-80 characters.",
+            status_code=status.HTTP_400_BAD_REQUEST,
+            code="invalid_idempotency_key",
+        )
     return key
 
 
@@ -115,6 +119,13 @@ def client_ip(request: Request) -> str:
 
 
 __all__ = [
-    "DbSession", "CurrentUser", "OptionalUser", "AdminUser", "Paging", "Pagination",
-    "IdempotencyKey", "settings", "client_ip",
+    "AdminUser",
+    "CurrentUser",
+    "DbSession",
+    "IdempotencyKey",
+    "OptionalUser",
+    "Pagination",
+    "Paging",
+    "client_ip",
+    "settings",
 ]

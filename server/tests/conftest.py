@@ -1,4 +1,5 @@
 """Test harness: isolated temp database, seeded app, helper factories."""
+
 from __future__ import annotations
 
 import os
@@ -34,8 +35,13 @@ def unique_email(prefix: str = "traveller") -> str:
     return f"{prefix}-{uuid.uuid4().hex[:8]}@example.com"
 
 
-def register(client: TestClient, *, email: str | None = None, password: str = "Traveller2027!",
-             name: str = "Test Traveller") -> dict:
+def register(
+    client: TestClient,
+    *,
+    email: str | None = None,
+    password: str = "Traveller2027!",
+    name: str = "Test Traveller",
+) -> dict:
     payload = {"email": email or unique_email(), "password": password, "full_name": name}
     response = client.post(f"{API}/auth/register", json=payload)
     assert response.status_code == 201, response.text
@@ -45,13 +51,17 @@ def register(client: TestClient, *, email: str | None = None, password: str = "T
 @pytest.fixture()
 def customer(client) -> dict:
     tokens = register(client)
-    return {"tokens": tokens, "headers": {"Authorization": f"Bearer {tokens['access_token']}"},
-            "email": tokens["user"]["email"]}
+    return {
+        "tokens": tokens,
+        "headers": {"Authorization": f"Bearer {tokens['access_token']}"},
+        "email": tokens["user"]["email"],
+    }
 
 
 def admin_headers(client: TestClient) -> dict:
-    response = client.post(f"{API}/auth/login",
-                           json={"email": "ops@thelongway.co", "password": "ChangeMe2027!"})
+    response = client.post(
+        f"{API}/auth/login", json={"email": "ops@thelongway.co", "password": "ChangeMe2027!"}
+    )
     assert response.status_code == 200, response.text
     return {"Authorization": f"Bearer {response.json()['access_token']}"}
 

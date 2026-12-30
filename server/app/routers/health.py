@@ -1,7 +1,8 @@
 """Liveness and readiness probes."""
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from fastapi import APIRouter
 from sqlalchemy import text
@@ -18,7 +19,7 @@ def health():
         "status": "ok",
         "service": settings.app_name,
         "environment": settings.environment,
-        "time": datetime.now(timezone.utc),
+        "time": datetime.now(UTC),
     }
 
 

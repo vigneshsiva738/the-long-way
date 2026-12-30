@@ -1,4 +1,5 @@
 """Auth: registration rules, login, token rotation, profile."""
+
 from __future__ import annotations
 
 from tests.conftest import API, register, unique_email
@@ -15,15 +16,18 @@ def test_register_returns_token_pair(client):
 def test_register_rejects_duplicate_email(client):
     email = unique_email()
     register(client, email=email)
-    response = client.post(f"{API}/auth/register",
-                           json={"email": email.upper(), "password": "Traveller2027!", "full_name": "Dup"})
+    response = client.post(
+        f"{API}/auth/register",
+        json={"email": email.upper(), "password": "Traveller2027!", "full_name": "Dup"},
+    )
     assert response.status_code == 409
     assert response.json()["error"]["code"] == "conflict"
 
 
 def test_register_rejects_weak_password(client):
-    response = client.post(f"{API}/auth/register",
-                           json={"email": unique_email(), "password": "short", "full_name": "Weak"})
+    response = client.post(
+        f"{API}/auth/register", json={"email": unique_email(), "password": "short", "full_name": "Weak"}
+    )
     assert response.status_code == 422
     body = response.json()["error"]
     assert body["code"] in {"weak_password", "validation_error"}
@@ -62,8 +66,11 @@ def test_me_requires_valid_bearer(client, customer):
 
 
 def test_profile_update(client, customer):
-    response = client.patch(f"{API}/auth/me", headers=customer["headers"],
-                            json={"full_name": "Renamed Person", "marketing_opt_in": True})
+    response = client.patch(
+        f"{API}/auth/me",
+        headers=customer["headers"],
+        json={"full_name": "Renamed Person", "marketing_opt_in": True},
+    )
     assert response.status_code == 200
     assert response.json()["full_name"] == "Renamed Person"
     assert response.json()["marketing_opt_in"] is True
@@ -71,6 +78,9 @@ def test_profile_update(client, customer):
 
 def test_logout_revokes_refresh_token(client):
     tokens = register(client)
-    assert client.post(f"{API}/auth/logout", json={"refresh_token": tokens["refresh_token"]}).status_code == 204
-    assert client.post(f"{API}/auth/refresh",
-                       json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+    assert (
+        client.post(f"{API}/auth/logout", json={"refresh_token": tokens["refresh_token"]}).status_code == 204
+    )
+    assert (
+        client.post(f"{API}/auth/refresh", json={"refresh_token": tokens["refresh_token"]}).status_code == 401
+    )

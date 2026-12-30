@@ -4,11 +4,12 @@ The default driver logs messages and keeps them in an in-process outbox so
 tests and local demos can assert on what a customer would receive. Swap the
 driver for SES/Postmark/Resend in production without touching call sites.
 """
+
 from __future__ import annotations
 
 import logging
 from dataclasses import dataclass, field
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from ..models import Booking
 
@@ -21,7 +22,7 @@ class OutboundEmail:
     subject: str
     body: str
     template: str
-    sent_at: datetime = field(default_factory=lambda: datetime.now(timezone.utc))
+    sent_at: datetime = field(default_factory=lambda: datetime.now(UTC))
 
 
 class EmailService:
@@ -54,8 +55,12 @@ class EmailService:
             f"any time - a real person answers.\n\n"
             f"- The Long Way"
         )
-        return self.send(booking.contact_email, f"You're booked: {trip.title} ({booking.reference})",
-                         body, "booking_confirmed")
+        return self.send(
+            booking.contact_email,
+            f"You're booked: {trip.title} ({booking.reference})",
+            body,
+            "booking_confirmed",
+        )
 
     def booking_received(self, booking: Booking) -> OutboundEmail:
         body = (
@@ -66,8 +71,9 @@ class EmailService:
             f"Amount due: ${booking.total_cents / 100:,.2f} {booking.currency}\n\n"
             f"Complete payment to confirm your place."
         )
-        return self.send(booking.contact_email, f"Your seats are on hold ({booking.reference})",
-                         body, "booking_received")
+        return self.send(
+            booking.contact_email, f"Your seats are on hold ({booking.reference})", body, "booking_received"
+        )
 
     def booking_cancelled(self, booking: Booking) -> OutboundEmail:
         body = (
@@ -76,8 +82,9 @@ class EmailService:
             f"Refund issued: ${booking.refund_cents / 100:,.2f} {booking.currency}\n\n"
             f"If anything about this looks wrong, just reply.\n\n- The Long Way"
         )
-        return self.send(booking.contact_email, f"Booking cancelled ({booking.reference})",
-                         body, "booking_cancelled")
+        return self.send(
+            booking.contact_email, f"Booking cancelled ({booking.reference})", body, "booking_cancelled"
+        )
 
     def payment_receipt(self, booking: Booking, amount_cents: int) -> OutboundEmail:
         body = (
@@ -98,6 +105,7 @@ class EmailService:
 
 def settings_hold_minutes() -> int:
     from ..config import settings
+
     return settings.booking_hold_minutes
 
 

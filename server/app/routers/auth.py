@@ -1,8 +1,9 @@
 """Registration, login, refresh-token rotation, profile."""
+
 from __future__ import annotations
 
 import logging
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 
 from fastapi import APIRouter, Request, Response, status
 from sqlalchemy import select
@@ -13,11 +14,20 @@ from ..errors import AuthError, ConflictError
 from ..models import AuditLog, NewsletterSubscriber, RefreshToken, User
 from ..ratelimit import limiter
 from ..schemas import (
-    LoginRequest, RefreshRequest, RegisterRequest, TokenPair, UpdateProfileRequest, UserOut,
+    LoginRequest,
+    RefreshRequest,
+    RegisterRequest,
+    TokenPair,
+    UpdateProfileRequest,
+    UserOut,
 )
 from ..security import (
-    REFRESH, create_access_token, hash_opaque, hash_password, new_opaque_token,
-    password_problems, verify_password,
+    create_access_token,
+    hash_opaque,
+    hash_password,
+    new_opaque_token,
+    password_problems,
+    verify_password,
 )
 from ..services.notifications import email_service
 
@@ -28,12 +38,14 @@ router = APIRouter(prefix="/auth", tags=["auth"])
 def _issue_tokens(db: DbSession, user: User, user_agent: str | None) -> TokenPair:
     access, expires_in = create_access_token(user.id, user.role)
     raw_refresh, hashed = new_opaque_token()
-    db.add(RefreshToken(
-        user_id=user.id,
-        token_hash=hashed,
-        expires_at=datetime.now(timezone.utc) + timedelta(days=settings.refresh_token_ttl_days),
-        user_agent=(user_agent or "")[:255] or None,
-    ))
+    db.add(
+        RefreshToken(
+            user_id=user.id,
+            token_hash=hashed,
+            expires_at=datetime.now(UTC) + timedelta(days=settings.refresh_token_ttl_days),
+            user_agent=(user_agent or "")[:255] or None,
+        )
+    )
     db.flush()
     return TokenPair(
         access_token=access,
@@ -47,8 +59,9 @@ def _normalise(email: str) -> str:
     return email.strip().lower()
 
 
-@router.post("/register", response_model=TokenPair, status_code=status.HTTP_201_CREATED,
-             summary="Create an account")
+@router.post(
+    "/register", response_model=TokenPair, status_code=status.HTTP_201_CREATED, summary="Create an account"
+)
 @limiter.limit(settings.rate_limit_auth)
 def register(request: Request, response: Response, payload: RegisterRequest, db: DbSession) -> TokenPair:
     email = _normalise(payload.email)
@@ -96,7 +109,7 @@ def login(request: Request, response: Response, payload: LoginRequest, db: DbSes
     if not user.is_active:
         raise AuthError("This account has been disabled.", code="account_disabled", status_code=403)
 
-    user.last_login_at = datetime.now(timezone.utc)
+    user.last_login_at = datetime.now(UTC)
     db.add(AuditLog(actor_id=user.id, action="user.login", entity="user", entity_id=user.id, meta={}))
     tokens = _issue_tokens(db, user, request.headers.get("user-agent"))
     db.commit()
@@ -110,8 +123,8 @@ def refresh(request: Request, response: Response, payload: RefreshRequest, db: D
     stored = db.execute(select(RefreshToken).where(RefreshToken.token_hash == hashed)).scalar_one_or_none()
     if stored is None or stored.revoked_at is not None:
         raise AuthError("Refresh token is no longer valid. Please sign in again.")
-    expires = stored.expires_at if stored.expires_at.tzinfo else stored.expires_at.replace(tzinfo=timezone.utc)
-    if expires < datetime.now(timezone.utc):
+    expires = stored.expires_at if stored.expires_at.tzinfo else stored.expires_at.replace(tzinfo=UTC)
+    if expires < datetime.now(UTC):
         raise AuthError("Refresh token expired. Please sign in again.")
 
     user = db.get(User, stored.user_id)
@@ -119,7 +132,7 @@ def refresh(request: Request, response: Response, payload: RefreshRequest, db: D
         raise AuthError("Account not found or disabled.")
 
     # Rotation: the presented token is burned immediately (replay protection).
-    stored.revoked_at = datetime.now(timezone.utc)
+    stored.revoked_at = datetime.now(UTC)
     tokens = _issue_tokens(db, user, request.headers.get("user-agent"))
     db.commit()
     return tokens
@@ -130,7 +143,7 @@ def logout(payload: RefreshRequest, db: DbSession) -> None:
     hashed = hash_opaque(payload.refresh_token)
     stored = db.execute(select(RefreshToken).where(RefreshToken.token_hash == hashed)).scalar_one_or_none()
     if stored and stored.revoked_at is None:
-        stored.revoked_at = datetime.now(timezone.utc)
+        stored.revoked_at = datetime.now(UTC)
         db.commit()
 
 

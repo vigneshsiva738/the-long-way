@@ -1,8 +1,9 @@
 """Back-office API: revenue, bookings, catalogue, promos, moderation."""
+
 from __future__ import annotations
 
 import re
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from fastapi import APIRouter, Query, Request, status
 from sqlalchemy import func, or_, select
@@ -12,11 +13,27 @@ from ..config import settings
 from ..deps import AdminUser, DbSession, Paging
 from ..errors import ConflictError, NotFoundError
 from ..models import (
-    AuditLog, Booking, Departure, NewsletterSubscriber, PromoCode, Review, Trip, User,
+    AuditLog,
+    Booking,
+    Departure,
+    NewsletterSubscriber,
+    PromoCode,
+    Review,
+    Trip,
 )
 from ..schemas import (
-    AdminBookingList, AdminBookingRow, DepartureCreate, DepartureUpdate, MetricsResponse,
-    PromoOut, PromoUpsert, RefundRequest, ReviewModeration, ReviewOut, TripDetail, TripUpsert,
+    AdminBookingList,
+    AdminBookingRow,
+    DepartureCreate,
+    DepartureUpdate,
+    MetricsResponse,
+    PromoOut,
+    PromoUpsert,
+    RefundRequest,
+    ReviewModeration,
+    ReviewOut,
+    TripDetail,
+    TripUpsert,
 )
 from ..services import booking_service, catalog
 from .bookings import serialize
@@ -33,7 +50,7 @@ def _slugify(value: str) -> str:
 # --------------------------------------------------------------------------- #
 @router.get("/metrics", response_model=MetricsResponse, summary="Revenue & operations dashboard")
 def metrics(admin: AdminUser, db: DbSession):
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     month_ago = now - timedelta(days=30)
     today = date.today()
 
@@ -49,9 +66,10 @@ def metrics(admin: AdminUser, db: DbSession):
     ).scalar_one()
     refunded = db.execute(select(func.coalesce(func.sum(Booking.refund_cents), 0))).scalar_one()
 
-    by_status = {row[0]: row[1] for row in db.execute(
-        select(Booking.status, func.count(Booking.id)).group_by(Booking.status)
-    ).all()}
+    by_status = {
+        row[0]: row[1]
+        for row in db.execute(select(Booking.status, func.count(Booking.id)).group_by(Booking.status)).all()
+    }
     bookings_30 = db.execute(
         select(func.count(Booking.id)).where(Booking.created_at >= month_ago)
     ).scalar_one()
@@ -106,17 +124,17 @@ def metrics(admin: AdminUser, db: DbSession):
                 Departure.start_date.between(today, today + timedelta(days=60)),
                 Departure.status.in_(("scheduled", "guaranteed")),
             )
-        ).scalars().all()
+        )
+        .scalars()
+        .all()
         if d.seats_taken / d.capacity < 0.5
     ]
     at_risk.sort(key=lambda d: d["start_date"])
 
     confirmed_total = by_status.get("confirmed", 0) + by_status.get("completed", 0)
-    all_bookings = sum(by_status.values()) or 1
+    sum(by_status.values()) or 1
     newsletter = db.execute(select(func.count(NewsletterSubscriber.id))).scalar_one()
-    pending_reviews = db.execute(
-        select(func.count(Review.id)).where(Review.status == "pending")
-    ).scalar_one()
+    pending_reviews = db.execute(select(func.count(Review.id)).where(Review.status == "pending")).scalar_one()
 
     return MetricsResponse(
         generated_at=now,
@@ -171,9 +189,11 @@ def list_bookings(
         count_stmt = count_stmt.where(clause)
 
     total = db.execute(count_stmt).scalar_one()
-    rows = db.execute(
-        stmt.order_by(Booking.created_at.desc()).limit(paging.per_page).offset(paging.offset)
-    ).scalars().all()
+    rows = (
+        db.execute(stmt.order_by(Booking.created_at.desc()).limit(paging.per_page).offset(paging.offset))
+        .scalars()
+        .all()
+    )
 
     items = []
     for booking in rows:
@@ -184,19 +204,21 @@ def list_bookings(
 
 
 @router.post("/bookings/{reference}/refund", response_model=AdminBookingRow, summary="Issue a refund")
-def admin_refund(
-    request: Request, reference: str, payload: RefundRequest, admin: AdminUser, db: DbSession
-):
+def admin_refund(request: Request, reference: str, payload: RefundRequest, admin: AdminUser, db: DbSession):
     booking = db.execute(
-        select(Booking).options(selectinload(Booking.payments), selectinload(Booking.trip),
-                                selectinload(Booking.departure))
+        select(Booking)
+        .options(selectinload(Booking.payments), selectinload(Booking.trip), selectinload(Booking.departure))
         .where(Booking.reference == reference.upper())
     ).scalar_one_or_none()
     if booking is None:
         raise NotFoundError("Booking not found.")
     booking = booking_service.refund_booking(
-        db, booking, amount_cents=payload.amount_cents, reason=payload.reason,
-        actor_id=admin.id, request_id=getattr(request.state, "request_id", None),
+        db,
+        booking,
+        amount_cents=payload.amount_cents,
+        reason=payload.reason,
+        actor_id=admin.id,
+        request_id=getattr(request.state, "request_id", None),
     )
     db.commit()
     base = serialize(booking).model_dump()
@@ -207,14 +229,17 @@ def admin_refund(
 @router.post("/bookings/{reference}/cancel", response_model=AdminBookingRow, summary="Cancel on behalf")
 def admin_cancel(request: Request, reference: str, admin: AdminUser, db: DbSession):
     booking = db.execute(
-        select(Booking).options(selectinload(Booking.payments), selectinload(Booking.trip),
-                                selectinload(Booking.departure))
+        select(Booking)
+        .options(selectinload(Booking.payments), selectinload(Booking.trip), selectinload(Booking.departure))
         .where(Booking.reference == reference.upper())
     ).scalar_one_or_none()
     if booking is None:
         raise NotFoundError("Booking not found.")
     booking = booking_service.cancel_booking(
-        db, booking, reason="admin_cancelled", actor_id=admin.id,
+        db,
+        booking,
+        reason="admin_cancelled",
+        actor_id=admin.id,
         request_id=getattr(request.state, "request_id", None),
     )
     db.commit()
@@ -228,9 +253,12 @@ def admin_cancel(request: Request, reference: str, admin: AdminUser, db: DbSessi
 # --------------------------------------------------------------------------- #
 @router.get("/trips", response_model=list[TripDetail], summary="All trips incl. unpublished")
 def admin_trips(admin: AdminUser, db: DbSession):
-    trips = db.execute(
-        select(Trip).options(selectinload(Trip.departures)).order_by(Trip.sort_weight, Trip.title)
-    ).scalars().unique().all()
+    trips = (
+        db.execute(select(Trip).options(selectinload(Trip.departures)).order_by(Trip.sort_weight, Trip.title))
+        .scalars()
+        .unique()
+        .all()
+    )
     return [catalog.to_detail(t) for t in trips]
 
 
@@ -297,27 +325,33 @@ def update_departure(departure_id: str, payload: DepartureUpdate, admin: AdminUs
         raise NotFoundError("Departure not found.")
     data = payload.model_dump(exclude_unset=True)
     if "capacity" in data and data["capacity"] < departure.seats_taken:
-        raise ConflictError(
-            f"Capacity can’t be lower than {departure.seats_taken} seats already booked."
-        )
+        raise ConflictError(f"Capacity can’t be lower than {departure.seats_taken} seats already booked.")
     for field, value in data.items():
         setattr(departure, field, value)
     db.flush()
     return catalog.DepartureOut.model_validate(departure)
 
 
-@router.delete("/departures/{departure_id}", status_code=status.HTTP_204_NO_CONTENT,
-               summary="Cancel a departure and refund its bookings")
+@router.delete(
+    "/departures/{departure_id}",
+    status_code=status.HTTP_204_NO_CONTENT,
+    summary="Cancel a departure and refund its bookings",
+)
 def cancel_departure(departure_id: str, admin: AdminUser, db: DbSession):
     departure = db.get(Departure, departure_id)
     if departure is None:
         raise NotFoundError("Departure not found.")
-    active = db.execute(
-        select(Booking).options(selectinload(Booking.payments), selectinload(Booking.trip),
-                                selectinload(Booking.departure))
-        .where(Booking.departure_id == departure_id,
-               Booking.status.in_(("pending", "confirmed")))
-    ).scalars().all()
+    active = (
+        db.execute(
+            select(Booking)
+            .options(
+                selectinload(Booking.payments), selectinload(Booking.trip), selectinload(Booking.departure)
+            )
+            .where(Booking.departure_id == departure_id, Booking.status.in_(("pending", "confirmed")))
+        )
+        .scalars()
+        .all()
+    )
     for booking in active:
         booking_service.cancel_booking(db, booking, reason="departure_cancelled", actor_id=admin.id)
     departure.status = "cancelled"
@@ -361,7 +395,8 @@ def update_promo(code: str, payload: PromoUpsert, admin: AdminUser, db: DbSessio
 # --------------------------------------------------------------------------- #
 @router.get("/reviews", response_model=list[ReviewOut], summary="Moderation queue")
 def review_queue(
-    admin: AdminUser, db: DbSession,
+    admin: AdminUser,
+    db: DbSession,
     status_filter: str = Query("pending", alias="status", pattern="^(pending|published|rejected|all)$"),
 ):
     stmt = select(Review).order_by(Review.created_at.desc()).limit(100)
@@ -370,8 +405,13 @@ def review_queue(
     rows = db.execute(stmt).scalars().all()
     return [
         ReviewOut(
-            id=r.id, rating=r.rating, title=r.title, body=r.body, status=r.status,
-            verified=r.verified, created_at=r.created_at,
+            id=r.id,
+            rating=r.rating,
+            title=r.title,
+            body=r.body,
+            status=r.status,
+            verified=r.verified,
+            created_at=r.created_at,
             author_name=r.user.full_name if r.user else None,
             trip_title=r.trip.title if r.trip else None,
         )
@@ -388,8 +428,13 @@ def moderate_review(review_id: str, payload: ReviewModeration, admin: AdminUser,
     db.flush()
     catalog.recalc_trip_rating(db, review.trip_id)
     return ReviewOut(
-        id=review.id, rating=review.rating, title=review.title, body=review.body,
-        status=review.status, verified=review.verified, created_at=review.created_at,
+        id=review.id,
+        rating=review.rating,
+        title=review.title,
+        body=review.body,
+        status=review.status,
+        verified=review.verified,
+        created_at=review.created_at,
         author_name=review.user.full_name if review.user else None,
         trip_title=review.trip.title if review.trip else None,
     )
@@ -404,12 +449,19 @@ def expire_holds(admin: AdminUser, db: DbSession):
 
 @router.get("/newsletter/subscribers", summary="Newsletter export")
 def subscribers(admin: AdminUser, db: DbSession, limit: int = Query(200, ge=1, le=1000)):
-    rows = db.execute(
-        select(NewsletterSubscriber).order_by(NewsletterSubscriber.created_at.desc()).limit(limit)
-    ).scalars().all()
+    rows = (
+        db.execute(select(NewsletterSubscriber).order_by(NewsletterSubscriber.created_at.desc()).limit(limit))
+        .scalars()
+        .all()
+    )
     return [
-        {"email": r.email, "source": r.source, "confirmed": r.confirmed,
-         "created_at": r.created_at, "unsubscribed_at": r.unsubscribed_at}
+        {
+            "email": r.email,
+            "source": r.source,
+            "confirmed": r.confirmed,
+            "created_at": r.created_at,
+            "unsubscribed_at": r.unsubscribed_at,
+        }
         for r in rows
     ]
 
@@ -418,7 +470,13 @@ def subscribers(admin: AdminUser, db: DbSession, limit: int = Query(200, ge=1, l
 def audit(admin: AdminUser, db: DbSession, limit: int = Query(100, ge=1, le=500)):
     rows = db.execute(select(AuditLog).order_by(AuditLog.created_at.desc()).limit(limit)).scalars().all()
     return [
-        {"action": r.action, "entity": r.entity, "entity_id": r.entity_id, "actor_id": r.actor_id,
-         "meta": r.meta, "at": r.created_at}
+        {
+            "action": r.action,
+            "entity": r.entity,
+            "entity_id": r.entity_id,
+            "actor_id": r.actor_id,
+            "meta": r.meta,
+            "at": r.created_at,
+        }
         for r in rows
     ]

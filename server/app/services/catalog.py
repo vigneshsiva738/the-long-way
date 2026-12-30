@@ -1,4 +1,5 @@
 """Catalogue queries and read-model shaping for trips, departures, availability."""
+
 from __future__ import annotations
 
 from collections import Counter
@@ -17,7 +18,8 @@ SORTS = ("recommended", "price_asc", "price_desc", "duration", "rating", "depart
 def _upcoming_departures(trip: Trip, today: date | None = None) -> list[Departure]:
     today = today or date.today()
     return [
-        d for d in trip.departures
+        d
+        for d in trip.departures
         if d.start_date >= today and d.status in ("scheduled", "guaranteed", "sold_out")
     ]
 
@@ -91,13 +93,15 @@ def list_trips(
         stmt = stmt.where(Trip.is_published.is_(True))
     if q:
         needle = f"%{q.strip().lower()}%"
-        stmt = stmt.where(or_(
-            func.lower(Trip.title).like(needle),
-            func.lower(Trip.destination).like(needle),
-            func.lower(Trip.country).like(needle),
-            func.lower(Trip.summary).like(needle),
-            func.lower(Trip.category).like(needle),
-        ))
+        stmt = stmt.where(
+            or_(
+                func.lower(Trip.title).like(needle),
+                func.lower(Trip.destination).like(needle),
+                func.lower(Trip.country).like(needle),
+                func.lower(Trip.summary).like(needle),
+                func.lower(Trip.category).like(needle),
+            )
+        )
     if category and category != "all":
         stmt = stmt.where(Trip.category == category)
     if pace:
@@ -136,7 +140,7 @@ def list_trips(
         facets[f"category:{trip.category}"] += 1
         for s in trip.seasons or []:
             facets[f"season:{s}"] += 1
-    return summeries[start:start + per_page], total, facets
+    return summeries[start : start + per_page], total, facets
 
 
 def availability(db: Session, trip: Trip, month: str) -> tuple[list[dict], list[DepartureOut]]:
@@ -147,11 +151,12 @@ def availability(db: Session, trip: Trip, month: str) -> tuple[list[dict], list[
             raise ValueError
         first = date(year, mon, 1)
     except (ValueError, AttributeError):
-        raise ValueError("month must be formatted YYYY-MM")
+        raise ValueError("month must be formatted YYYY-MM") from None
 
     next_month = date(year + (mon == 12), 1 if mon == 12 else mon + 1, 1)
     by_date = {
-        d.start_date: d for d in trip.departures
+        d.start_date: d
+        for d in trip.departures
         if first <= d.start_date < next_month and d.status != "cancelled"
     }
 
@@ -159,16 +164,20 @@ def availability(db: Session, trip: Trip, month: str) -> tuple[list[dict], list[
     cursor = first
     while cursor < next_month:
         departure = by_date.get(cursor)
-        days.append({
-            "date": cursor,
-            "available": bool(departure and departure.seats_left > 0 and departure.status != "sold_out"),
-            "seats_left": departure.seats_left if departure else 0,
-            "price_cents": departure.price_cents if departure else None,
-            "departure_id": departure.id if departure else None,
-        })
+        days.append(
+            {
+                "date": cursor,
+                "available": bool(departure and departure.seats_left > 0 and departure.status != "sold_out"),
+                "seats_left": departure.seats_left if departure else 0,
+                "price_cents": departure.price_cents if departure else None,
+                "departure_id": departure.id if departure else None,
+            }
+        )
         cursor += timedelta(days=1)
 
-    departures = [DepartureOut.model_validate(d) for d in sorted(by_date.values(), key=lambda x: x.start_date)]
+    departures = [
+        DepartureOut.model_validate(d) for d in sorted(by_date.values(), key=lambda x: x.start_date)
+    ]
     return days, departures
 
 
