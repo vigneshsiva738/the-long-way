@@ -1,0 +1,526 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="description" content="The Long Way — small-group journeys for people who take the scenic route. 38 countries, locally led expeditions, never more than 12 travelers." />
+  <title>The Long Way — Small-Group Journeys, Big Stories</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ticker -->
+  <div class="ticker" aria-hidden="true">
+    <div class="ticker-track">
+      <span>2027 DEPARTURES NOW OPEN <i>✳</i> SMALL GROUPS OF 12 <i>✳</i> LOCALLY LED, ALWAYS <i>✳</i> 38 COUNTRIES <i>✳</i> LEAVE NO TRACE <i>✳</i></span>
+      <span>2027 DEPARTURES NOW OPEN <i>✳</i> SMALL GROUPS OF 12 <i>✳</i> LOCALLY LED, ALWAYS <i>✳</i> 38 COUNTRIES <i>✳</i> LEAVE NO TRACE <i>✳</i></span>
+    </div>
+  </div>
+
+  <!-- Header -->
+  <header class="site-header" id="header">
+    <div class="container header-inner">
+      <a href="#top" class="brand" aria-label="The Long Way, home">
+        <svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <path d="M18 2 32 31 18 24 4 31 18 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+          <circle cx="18" cy="18" r="2.5" fill="currentColor"/>
+        </svg>
+        <span>THE LONG WAY</span>
+      </a>
+      <nav class="main-nav" id="mainNav" aria-label="Primary">
+        <a href="#journeys">Journeys</a>
+        <a href="#philosophy">Our Way</a>
+        <a href="#spotlight">Featured Trip</a>
+        <a href="#finder">Trip Finder</a>
+        <a href="#stories">Stories</a>
+        <a href="#faq">FAQ</a>
+        <a href="#search" class="nav-mobile-cta">Find a Journey</a>
+      </nav>
+      <div class="header-actions">
+        <button class="account-btn" id="accountBtn" aria-label="Your account and bookings">
+          <span aria-hidden="true">&#9787;</span> <span id="accountLabel">Sign in</span>
+        </button>
+        <a href="#search" class="btn btn-lime btn-nav">Find a Journey <span aria-hidden="true">&#8599;</span></a>
+        <button class="menu-toggle" id="menuToggle" aria-label="Open navigation" aria-expanded="false" aria-controls="mainNav">
+          <span></span><span></span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <!-- Hero -->
+    <section class="hero">
+      <div class="hero-media" aria-hidden="true"><img src="assets/hero.jpg" alt="" fetchpriority="high" /></div>
+      <div class="hero-scrim" aria-hidden="true"></div>
+      <div class="container hero-content">
+        <p class="kicker reveal">[ SMALL-GROUP ADVENTURES &middot; EST. 2016 ]</p>
+        <h1 class="hero-title reveal" data-delay="1">
+          Go the <em>long</em><br />way.
+        </h1>
+        <div class="hero-row reveal" data-delay="2">
+          <p class="hero-sub">Curated journeys to the world's wild corners — never more than 12 people, always led by people who call it home.</p>
+          <a href="#journeys" class="btn btn-lime btn-lg">Explore Journeys <span aria-hidden="true">&#8594;</span></a>
+        </div>
+      </div>
+      <div class="hero-meta">
+        <span>50&deg;56&prime;S 73&deg;24&prime;W</span>
+        <span class="hero-meta-line" aria-hidden="true"></span>
+        <span>FITZ ROY, PATAGONIA</span>
+      </div>
+    </section>
+
+    <!-- Search Dock -->
+    <section class="search-section" id="search" aria-label="Find a journey">
+      <form class="search-dock container reveal" id="searchForm" novalidate>
+        <div class="search-field">
+          <label for="destination">Where to?</label>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="11" cy="11" r="7" stroke="currentColor" stroke-width="1.5"/><path d="m16 16 5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <input type="text" id="destination" list="destinationList" placeholder="Anywhere, or try Patagonia" autocomplete="off" />
+            <datalist id="destinationList">
+              <option value="Patagonia"></option>
+              <option value="Dolomites"></option>
+              <option value="Morocco"></option>
+              <option value="Japan"></option>
+              <option value="Iceland"></option>
+              <option value="Azores"></option>
+            </datalist>
+          </div>
+        </div>
+        <div class="search-field">
+          <label for="season">When?</label>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><rect x="3" y="5" width="18" height="16" rx="2" stroke="currentColor" stroke-width="1.5"/><path d="M8 3v4M16 3v4M3 10h18" stroke="currentColor" stroke-width="1.5"/></svg>
+            <select id="season">
+              <option value="any">Any season</option>
+              <option value="spring">Spring</option>
+              <option value="summer">Summer</option>
+              <option value="autumn">Autumn</option>
+              <option value="winter">Winter</option>
+            </select>
+          </div>
+        </div>
+        <div class="search-field">
+          <label for="travelers">Travelers</label>
+          <div class="search-input-wrap">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="9" cy="8" r="3.2" stroke="currentColor" stroke-width="1.5"/><path d="M3.5 19c.4-3.2 2.6-5 5.5-5s5.1 1.8 5.5 5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M16 5.2a3 3 0 0 1 0 5.6M17.5 14.2c2 .5 3.3 2.1 3.6 4.8" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+            <select id="travelers">
+              <option value="1">Just me</option>
+              <option value="2" selected>2 people</option>
+              <option value="3">3 people</option>
+              <option value="4">4+ people</option>
+            </select>
+          </div>
+        </div>
+        <button type="submit" class="btn btn-lime search-submit">Find my trip <span aria-hidden="true">&#8594;</span></button>
+      </form>
+    </section>
+
+    <!-- Proof bar -->
+    <section class="proof" aria-label="Why travelers choose us">
+      <div class="container proof-inner">
+        <div class="proof-item reveal">
+          <strong>4.96<span>/5</span></strong>
+          <p>Average rating from 2,400+ verified travelers</p>
+        </div>
+        <div class="proof-item reveal" data-delay="1">
+          <strong>12<span>max</span></strong>
+          <p>Travelers per group. Never a crowded bus.</p>
+        </div>
+        <div class="proof-item reveal" data-delay="2">
+          <strong>38</strong>
+          <p>Countries explored, 100% locally led</p>
+        </div>
+        <div class="proof-item reveal" data-delay="3">
+          <strong>1<span>%</span></strong>
+          <p>Of every booking funds trail conservation</p>
+        </div>
+      </div>
+      <div class="container press">
+        <span>AS FEATURED IN</span>
+        <div class="press-logos">
+          <strong>COND&Eacute; NAST TRAVELER</strong>
+          <strong>NATIONAL GEOGRAPHIC</strong>
+          <strong>AFAR</strong>
+          <strong>MONOCLE</strong>
+          <strong>LONELY PLANET</strong>
+        </div>
+      </div>
+    </section>
+
+    <!-- Journeys -->
+    <section class="section journeys" id="journeys">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker kicker-dark">[ 01 &middot; THE COLLECTION ]</p>
+            <h2 class="section-title">Pick your <em>next</em> story.</h2>
+          </div>
+          <p class="section-intro">Six journeys, each built around a place worth slowing down for. All prices are per person, all-in on the ground — no surprises.</p>
+        </div>
+
+        <div class="filter-bar reveal" id="filterBar" role="tablist" aria-label="Filter journeys by landscape">
+          <button class="chip is-active" data-filter="all" role="tab" aria-selected="true">All Journeys <span>06</span></button>
+          <button class="chip" data-filter="mountains" role="tab" aria-selected="false">Mountains <span>03</span></button>
+          <button class="chip" data-filter="desert" role="tab" aria-selected="false">Desert <span>01</span></button>
+          <button class="chip" data-filter="coast" role="tab" aria-selected="false">Coast &amp; Islands <span>01</span></button>
+          <button class="chip" data-filter="culture" role="tab" aria-selected="false">Culture <span>01</span></button>
+        </div>
+
+        <div class="trips-grid" id="tripsGrid">
+          <!-- Cards rendered from trip data in script.js for live search + filter -->
+        </div>
+
+        <div class="empty-state" id="emptyState" hidden>
+          <h3>No journeys match that search yet.</h3>
+          <p>Try another destination or explore the full collection.</p>
+          <button class="btn btn-dark" id="resetFilters">Show all journeys</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Big Marquee -->
+    <div class="marquee-band" aria-hidden="true">
+      <div class="marquee-track">
+        <span>TAKE THE SCENIC ROUTE <i>✳</i> GET LOST ON PURPOSE <i>✳</i> STAY A LITTLE LONGER <i>✳</i></span>
+        <span>TAKE THE SCENIC ROUTE <i>✳</i> GET LOST ON PURPOSE <i>✳</i> STAY A LITTLE LONGER <i>✳</i></span>
+      </div>
+    </div>
+
+    <!-- Philosophy -->
+    <section class="section philosophy" id="philosophy">
+      <div class="container philosophy-grid">
+        <div class="philosophy-intro reveal">
+          <p class="kicker">[ 02 &middot; OUR WAY ]</p>
+          <h2 class="section-title section-title-light">Not a tour.<br />A <em>better</em> way<br />to move.</h2>
+          <p>We started The Long Way because the best parts of travel rarely happen on a schedule. So we built small journeys with room for detours, local hosts, and the unexpected.</p>
+          <a href="#finder" class="text-link text-link-lime">Find your travel style <span aria-hidden="true">&#8594;</span></a>
+        </div>
+        <div class="principles">
+          <article class="principle reveal">
+            <span class="principle-num">01</span>
+            <div><h3>Small by design</h3><p>Twelve travelers, max. Enough for good company, small enough to stop whenever a view demands it.</p></div>
+          </article>
+          <article class="principle reveal" data-delay="1">
+            <span class="principle-num">02</span>
+            <div><h3>Led by locals, not scripts</h3><p>Every guide lives where they guide. You'll eat at their favourite tables and hear the stories you won't find in a guidebook.</p></div>
+          </article>
+          <article class="principle reveal" data-delay="2">
+            <span class="principle-num">03</span>
+            <div><h3>Lighter on the planet</h3><p>Carbon-balanced flights, locally owned stays, and 1% of every booking put directly into trail restoration.</p></div>
+          </article>
+          <div class="philosophy-stats reveal">
+            <div><strong data-count="12">0</strong><span>MAX GROUP SIZE</span></div>
+            <div><strong data-count="94">0</strong><span>% LOCAL PARTNERS</span></div>
+            <div><strong data-count="2400" data-suffix="+">0</strong><span>HAPPY TRAVELERS</span></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Spotlight -->
+    <section class="section spotlight" id="spotlight">
+      <div class="container">
+        <div class="spotlight-grid">
+          <div class="spotlight-visual reveal">
+            <img src="assets/spotlight.jpg" alt="Small expedition camp at dusk beneath Patagonian peaks" loading="lazy" />
+            <div class="spotlight-float">
+              <span>NEXT DEPARTURE</span>
+              <strong>14 NOV 2027</strong>
+              <small>3 spots remaining</small>
+            </div>
+          </div>
+          <div class="spotlight-copy reveal" data-delay="1">
+            <p class="kicker kicker-dark">[ 03 &middot; SIGNATURE JOURNEY ]</p>
+            <h2 class="section-title">The Patagonia <em>Traverse.</em></h2>
+            <p class="spotlight-lead">Twelve days of granite spires, glacial lakes, and long evenings around a campfire with eleven other curious souls.</p>
+            <div class="spotlight-facts">
+              <div><span>DURATION</span><strong>12 Days</strong></div>
+              <div><span>GROUP</span><strong>Max 12</strong></div>
+              <div><span>PACE</span><strong>Moderate–Active</strong></div>
+              <div><span>FROM</span><strong>$4,290</strong></div>
+            </div>
+
+            <div class="accordion" id="itineraryAccordion">
+              <div class="acc-item is-open">
+                <button class="acc-trigger" aria-expanded="true"><span>01</span> Days 1–3 <em>Into the wind</em> <b>+</b></button>
+                <div class="acc-panel"><p>Arrive in El Chaltén, meet your local guide, and ease into the trail with a sunrise hike to Laguna de los Tres and a asado under the stars.</p></div>
+              </div>
+              <div class="acc-item">
+                <button class="acc-trigger" aria-expanded="false"><span>02</span> Days 4–7 <em>Glaciers &amp; passes</em> <b>+</b></button>
+                <div class="acc-panel"><p>Cross the John Gardner Pass, camp beside the Southern Ice Field, and navigate the wild trails of Torres del Paine with a private boat crossing.</p></div>
+              </div>
+              <div class="acc-item">
+                <button class="acc-trigger" aria-expanded="false"><span>03</span> Days 8–12 <em>The far south</em> <b>+</b></button>
+                <div class="acc-panel"><p>Paddle among icebergs on Lago Grey, track pumas with a local naturalist, and finish with a long dinner in Puerto Natales.</p></div>
+              </div>
+            </div>
+
+            <div class="spotlight-cta">
+              <button class="btn btn-lime btn-lg" id="spotlightBook">Check Available Dates <span aria-hidden="true">&#8594;</span></button>
+              <p>Free cancellation up to 60 days before departure &middot; All ground costs included</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Trip Finder -->
+    <section class="section finder" id="finder">
+      <div class="container">
+        <div class="finder-head reveal">
+          <p class="kicker">[ 04 &middot; THE TRIP FINDER ]</p>
+          <h2 class="section-title section-title-light">Not sure where to go?<br /><em>Let the map decide.</em></h2>
+          <p>Three quick taps. We'll match you to the journey that fits your pace, your landscape, and your season.</p>
+        </div>
+
+        <div class="finder-panel reveal">
+          <div class="finder-questions">
+            <div class="finder-group">
+              <label>01 / YOUR PACE</label>
+              <div class="pill-row" data-group="pace">
+                <button class="pill" data-value="slow">Unhurried</button>
+                <button class="pill is-active" data-value="active">Active</button>
+                <button class="pill" data-value="wild">Wild &amp; remote</button>
+              </div>
+            </div>
+            <div class="finder-group">
+              <label>02 / YOUR LANDSCAPE</label>
+              <div class="pill-row" data-group="landscape">
+                <button class="pill is-active" data-value="mountains">Mountains</button>
+                <button class="pill" data-value="desert">Desert</button>
+                <button class="pill" data-value="coast">Ocean</button>
+                <button class="pill" data-value="culture">Culture</button>
+              </div>
+            </div>
+            <div class="finder-group">
+              <label>03 / YOUR SEASON</label>
+              <div class="pill-row" data-group="season">
+                <button class="pill" data-value="spring">Spring</button>
+                <button class="pill is-active" data-value="summer">Summer</button>
+                <button class="pill" data-value="autumn">Autumn</button>
+                <button class="pill" data-value="winter">Winter</button>
+              </div>
+            </div>
+          </div>
+          <div class="finder-result" id="finderResult" aria-live="polite">
+            <!-- populated by script.js -->
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Stories -->
+    <section class="section stories" id="stories">
+      <div class="container">
+        <div class="section-head reveal">
+          <div>
+            <p class="kicker kicker-dark">[ 05 &middot; FIELD NOTES ]</p>
+            <h2 class="section-title">Words from the <em>road.</em></h2>
+          </div>
+          <p class="section-intro">Verified reviews from travelers who went the long way with us.</p>
+        </div>
+        <div class="stories-grid">
+          <article class="story-card reveal">
+            <div class="story-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“I've travelled with bigger names and never felt this looked after. Twelve strangers became friends somewhere around day four, and Patagonia did the rest.”</p>
+            <footer><strong>Maya K.</strong><span>Patagonia Traverse &middot; Nov 2026</span></footer>
+          </article>
+          <article class="story-card reveal" data-delay="1">
+            <div class="story-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“Our guide in Morocco grew up in the dunes. Watching the sunrise from a ridge with him, completely alone except for our camels, was a moment I'll replay forever.”</p>
+            <footer><strong>Daniel &amp; Priya S.</strong><span>Sahara &amp; Atlas &middot; Mar 2026</span></footer>
+          </article>
+          <article class="story-card reveal" data-delay="2">
+            <div class="story-stars" aria-label="5 out of 5 stars">★★★★★</div>
+            <p>“I booked solo and worried I'd be the odd one out. By the first dinner in Kyoto nobody cared where anyone came from — we were all just along for the ride.”</p>
+            <footer><strong>Lucía F.</strong><span>Japan, Off the Map &middot; Oct 2026</span></footer>
+          </article>
+        </div>
+      </div>
+    </section>
+
+    <!-- FAQ -->
+    <section class="section faq" id="faq">
+      <div class="container faq-grid">
+        <div class="reveal">
+          <p class="kicker kicker-dark">[ 06 &middot; GOOD TO KNOW ]</p>
+          <h2 class="section-title">Before you <em>pack.</em></h2>
+          <p class="section-intro">Everything you'd ask us before booking, answered plainly.</p>
+        </div>
+        <div class="accordion faq-accordion reveal" data-delay="1">
+          <div class="acc-item is-open">
+            <button class="acc-trigger" aria-expanded="true">How big are the groups? <b>+</b></button>
+            <div class="acc-panel"><p>Never more than 12 travelers and one local guide, plus any specialist drivers or cooks we pick up along the way. Small enough to eat together at one table and change plans on a whim.</p></div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" aria-expanded="false">Can I travel solo? <b>+</b></button>
+            <div class="acc-panel"><p>Absolutely — around 40% of our travelers join solo. We offer an optional single-room supplement so you get your own space, and nobody ever pays a forced single surcharge on camping nights.</p></div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" aria-expanded="false">What's included in the price? <b>+</b></button>
+            <div class="acc-panel"><p>All accommodation, ground transport, guides, entrance fees, and most meals listed in the itinerary. International flights and travel insurance aren't included, which keeps the price honest and gives you flexibility.</p></div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" aria-expanded="false">How fit do I need to be? <b>+</b></button>
+            <div class="acc-panel"><p>Each journey has a clear pace rating. Active trips involve 3–6 hours of hiking on some days, with options to take a shorter route. If you can walk a hilly 10km comfortably, you'll be fine on most departures.</p></div>
+          </div>
+          <div class="acc-item">
+            <button class="acc-trigger" aria-expanded="false">What if I need to cancel? <b>+</b></button>
+            <div class="acc-panel"><p>Free cancellation up to 60 days before departure, full credit up to 30 days, and we always help rebook onto a later date if plans change. No hidden fees.</p></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Final CTA -->
+    <section class="final-cta">
+      <div class="container final-cta-inner reveal">
+        <p class="kicker kicker-dark">[ THE WORLD IS WAITING ]</p>
+        <h2>The best stories start with a <em>departure.</em></h2>
+        <div class="final-cta-row">
+          <a href="#journeys" class="btn btn-dark btn-lg">Browse All Journeys <span aria-hidden="true">&#8594;</span></a>
+          <span>2027 departures open &middot; 3–12 spots left per trip</span>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <!-- Footer -->
+  <footer class="site-footer">
+    <div class="container footer-top">
+      <div class="footer-brand">
+        <a href="#top" class="brand"><svg class="brand-mark" viewBox="0 0 36 36" fill="none" aria-hidden="true"><path d="M18 2 32 31 18 24 4 31 18 2Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/><circle cx="18" cy="18" r="2.5" fill="currentColor"/></svg><span>THE LONG WAY</span></a>
+        <p>Small-group journeys for people who take the scenic route. Based in Bristol, running wild across 38 countries since 2016.</p>
+      </div>
+      <div class="footer-cols">
+        <div><h4>Explore</h4><ul><li><a href="#journeys">All Journeys</a></li><li><a href="#spotlight">Patagonia Traverse</a></li><li><a href="#finder">Trip Finder</a></li><li><a href="#stories">Traveler Stories</a></li></ul></div>
+        <div><h4>Company</h4><ul><li><a href="#philosophy">Our Way</a></li><li><a href="#faq">FAQ</a></li><li><a href="#faq">Responsible Travel</a></li><li><a href="#faq">Contact Us</a></li></ul></div>
+        <div>
+          <h4>Field Notes</h4>
+          <p>Good stories, new departures, and the occasional trail report. Monthly, never noisy.</p>
+          <form class="footer-form" id="newsletterForm" novalidate>
+            <label for="newsletterEmail" class="sr-only">Email address</label>
+            <input type="email" id="newsletterEmail" placeholder="you@example.com" required />
+            <button type="submit" aria-label="Subscribe">&#8594;</button>
+          </form>
+        </div>
+      </div>
+    </div>
+    <div class="container footer-bottom">
+      <span>&copy; 2026 The Long Way Travel Co. All rights reserved.</span>
+      <div class="socials">
+        <a href="#stories" aria-label="Instagram"><svg viewBox="0 0 24 24" fill="none"><rect x="3" y="3" width="18" height="18" rx="5" stroke="currentColor" stroke-width="1.5"/><circle cx="12" cy="12" r="4" stroke="currentColor" stroke-width="1.5"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor"/></svg></a>
+        <a href="#stories" aria-label="YouTube"><svg viewBox="0 0 24 24" fill="none"><rect x="2.5" y="5.5" width="19" height="13" rx="4" stroke="currentColor" stroke-width="1.5"/><path d="m10 9 5 3-5 3V9Z" fill="currentColor"/></svg></a>
+        <a href="#top" aria-label="Back to top">&#8593;</a>
+      </div>
+      <span>ATOL 11842 &middot; 1% FOR THE PLANET</span>
+    </div>
+  </footer>
+
+  <!-- Trip Modal -->
+  <div class="modal" id="tripModal" role="dialog" aria-modal="true" aria-labelledby="tripModalTitle" hidden>
+    <div class="modal-backdrop" data-close-trip></div>
+    <div class="modal-panel">
+      <button class="modal-close" data-close-trip aria-label="Close trip details">&times;</button>
+      <div class="modal-image"><img id="tripModalImage" src="" alt="" /></div>
+      <div class="modal-body">
+        <p class="kicker kicker-dark" id="tripModalMeta"></p>
+        <h3 id="tripModalTitle"></h3>
+        <p id="tripModalDesc"></p>
+        <div class="modal-includes" id="tripModalIncludes"></div>
+        <div class="modal-footer">
+          <div><span>FROM / PERSON</span><strong id="tripModalPrice"></strong></div>
+          <button class="btn btn-lime" id="tripModalBook">Check Dates <span aria-hidden="true">&#8594;</span></button>
+        </div>
+      </div>
+
+      <!-- Checkout: live availability + quote from the API -->
+      <div class="modal-body booking-body" id="bookingBody" hidden>
+        <button class="link-btn back-btn" id="bookingBack" type="button">&#8592; Back to journey</button>
+        <p class="kicker kicker-dark">[ RESERVE YOUR PLACE ]</p>
+        <h3 id="bookingTitle">Reserve</h3>
+        <div class="booking-fields">
+          <label class="field"><span>Departure</span><select id="bookDeparture"></select></label>
+          <label class="field"><span>Travellers</span><input id="bookTravellers" type="number" min="1" max="12" value="2" inputmode="numeric" /></label>
+          <label class="field"><span>Promo code</span><input id="bookPromo" type="text" placeholder="LONGWAY10" autocomplete="off" /></label>
+        </div>
+        <div class="price-lines" id="bookPriceLines" aria-live="polite">
+          <p class="muted">Loading live availability…</p>
+        </div>
+        <div class="booking-fields">
+          <label class="field"><span>Full name</span><input id="bookName" type="text" autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input id="bookEmail" type="email" autocomplete="email" /></label>
+          <label class="field"><span>Phone (optional)</span><input id="bookPhone" type="tel" autocomplete="tel" /></label>
+        </div>
+        <label class="field" id="bookAuthField"><span>Password — creates or signs in to your account</span><input id="bookPassword" type="password" autocomplete="new-password" /></label>
+        <button class="btn btn-lime btn-block" id="bookPay" type="button">Reserve &amp; pay</button>
+        <p class="booking-note" id="bookNote">Seats held for 30 minutes · Free cancellation up to 60 days before departure</p>
+      </div>
+
+      <!-- Confirmation -->
+      <div class="modal-body booking-success" id="bookingSuccess" hidden>
+        <p class="kicker kicker-dark">[ CONFIRMED ]</p>
+        <h3 id="bookSuccessTitle">You're going.</h3>
+        <div class="success-card">
+          <div><span>REFERENCE</span><strong id="bookSuccessRef">—</strong></div>
+          <div><span>TRAVELLERS</span><strong id="bookSuccessTravellers">—</strong></div>
+          <div><span>PAID</span><strong id="bookSuccessTotal">—</strong></div>
+        </div>
+        <p id="bookSuccessMeta" class="booking-note"></p>
+        <div class="success-actions">
+          <button class="btn btn-dark" id="bookSuccessAccount" type="button">View my bookings</button>
+          <button class="btn btn-lime" id="bookSuccessClose" type="button">Keep exploring</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Auth -->
+  <div class="modal" id="authModal" role="dialog" aria-modal="true" aria-labelledby="authTitle" hidden>
+    <div class="modal-backdrop" data-close-auth></div>
+    <div class="modal-panel modal-panel-narrow">
+      <button class="modal-close" data-close-auth aria-label="Close sign in">&times;</button>
+      <div class="modal-body">
+        <p class="kicker kicker-dark">[ YOUR ACCOUNT ]</p>
+        <h3 id="authTitle">Sign in</h3>
+        <form id="authForm" class="auth-form" novalidate>
+          <label class="field" id="authNameField" hidden><span>Full name</span><input id="authName" type="text" autocomplete="name" /></label>
+          <label class="field"><span>Email</span><input id="authEmail" type="email" autocomplete="email" required /></label>
+          <label class="field"><span>Password</span><input id="authPassword" type="password" autocomplete="current-password" required /></label>
+          <p class="form-hint" id="authHint">10+ characters with a capital letter and a number.</p>
+          <button class="btn btn-lime btn-block" id="authSubmit" type="submit">Sign in &#8594;</button>
+          <button class="link-btn" id="authToggle" type="button">New here? Create an account</button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- My bookings -->
+  <div class="modal" id="accountModal" role="dialog" aria-modal="true" aria-labelledby="accountTitle" hidden>
+    <div class="modal-backdrop" data-close-account></div>
+    <div class="modal-panel modal-panel-narrow">
+      <button class="modal-close" data-close-account aria-label="Close account panel">&times;</button>
+      <div class="modal-body">
+        <p class="kicker kicker-dark">[ MY JOURNEYS ]</p>
+        <h3 id="accountTitle">Your bookings</h3>
+        <p class="booking-note" id="accountMeta">Loading…</p>
+        <div class="booking-list" id="bookingList"></div>
+        <div class="success-actions">
+          <button class="btn btn-dark" id="signOutBtn" type="button">Sign out</button>
+          <button class="btn btn-lime" id="accountBrowse" type="button">Find a journey</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+  <script src="booking.js"></script>
+</body>
+</html>
