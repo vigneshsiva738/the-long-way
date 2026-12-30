@@ -28,3 +28,4 @@ jobs:
       - run: ruff format --check .
       - run: python -m pytest
       - run: node --test ../client/tests/
+      - run: pip install pip-audit && pip-audit -r requirements.txt --progress-spinner off

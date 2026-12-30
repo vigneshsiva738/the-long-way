@@ -1,4 +1,4 @@
-.PHONY: help install run test lint format fmt-check client-test gate seed openapi docker install-ci client
+.PHONY: help install run test lint format fmt-check client-test gate audit seed openapi docker install-ci client
 
 help:
 	@echo "install  - create venv + install dependencies"
@@ -9,6 +9,7 @@ help:
 	@echo "test     - run the pytest suite"
 	@echo "client-test - node tests for the static client"
 	@echo "gate     - everything CI runs: lint + fmt-check + test + client-test"
+	@echo "audit    - known-vulnerability scan of requirements.txt (needs network)"
 	@echo "install-ci - copy the CI workflow into .github/workflows (needs workflow scope)"
 	@echo "seed     - recreate and reseed the local SQLite database"
 	@echo "openapi  - export openapi.json"
@@ -34,6 +35,9 @@ test:
 
 client-test:
 	@if [ -d ../client/tests ]; then node --test ../client/tests/; else echo 'client-test: no client tests yet'; fi
+
+audit:
+	. .venv/bin/activate 2>/dev/null || true; pip-audit -r requirements.txt --progress-spinner off
 
 gate: lint fmt-check test client-test
 	@echo "gate: all green"
