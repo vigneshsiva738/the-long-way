@@ -203,7 +203,7 @@
       const seats = d.seats_left;
       const short = (iso) => new Date(iso + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'short' });
       const label = `${short(d.start_date)} → ${dateLabel(d.end_date)} · ${money(d.price_cents)} · ${seats} seat${seats === 1 ? '' : 's'} left`;
-      return `<option value="${d.id}" ${seats === 0 ? 'disabled' : ''}>${label}${seats === 0 ? ' (sold out)' : ''}</option>`;
+      return `<option value="${esc(d.id)}" ${seats === 0 ? 'disabled' : ''}>${esc(label)}${seats === 0 ? ' (sold out)' : ''}</option>`;
     }).join('');
     state.departure = bookable.find((d) => d.seats_left > 0) || bookable[0];
     select.value = state.departure.id;
@@ -235,7 +235,7 @@
       renderQuote(quote);
     } catch (error) {
       if (lines) {
-        lines.innerHTML = `<p class="price-error">${error.message}</p>`;
+        lines.innerHTML = `<p class="price-error">${esc(error.message)}</p>`;
       }
       state.quote = null;
     }
@@ -251,7 +251,7 @@
     ].filter(Boolean);
 
     lines.innerHTML = `
-      ${rows.map(([label, value]) => `<div class="price-line"><span>${label}</span><span>${value}</span></div>`).join('')}
+      ${rows.map(([label, value]) => `<div class="price-line"><span>${esc(label)}</span><span>${esc(value)}</span></div>`).join('')}
       <div class="price-line price-total"><span>Total</span><span>${money(quote.total_cents)}</span></div>
       <p class="price-meta">Deposit option ${money(quote.deposit_cents)} · ${quote.seats_left} seat${quote.seats_left === 1 ? '' : 's'} left on this departure</p>`;
   }
@@ -273,7 +273,7 @@
     } catch (error) {
       const lines = $('#bookPriceLines');
       if (lines) {
-        lines.innerHTML = `<p class="price-error">Live booking is unavailable right now (${error.message}). Email hello@thelongway.co and we'll hold a seat for you.</p>`;
+        lines.innerHTML = `<p class="price-error">Live booking is unavailable right now (${esc(error.message)}). Email hello@thelongway.co and we'll hold a seat for you.</p>`;
       }
     }
   }
@@ -518,7 +518,7 @@
       }
       list.innerHTML = bookings.map(bookingRow).join('');
     } catch (error) {
-      list.innerHTML = `<p class="price-error">${error.message}</p>`;
+      list.innerHTML = `<p class="price-error">${esc(error.message)}</p>`;
     }
   }
 
@@ -530,17 +530,17 @@
       ? 'Refund follows the cancellation policy at the time of booking.'
       : '';
     return `
-      <article class="booking-item" data-reference="${booking.reference}">
+      <article class="booking-item" data-reference="${esc(booking.reference)}">
         <div class="booking-item-main">
-          <span class="status-pill status-${booking.status}">${booking.status}</span>
-          <h4>${trip.title || 'Journey'}</h4>
+          <span class="status-pill status-${esc(booking.status)}">${esc(booking.status)}</span>
+          <h4>${esc(trip.title || 'Journey')}</h4>
           <p class="booking-item-meta">${dateLabel(dep.start_date)} → ${dateLabel(dep.end_date)} · ${booking.travellers} traveller${booking.travellers === 1 ? '' : 's'} · ${money(booking.total_cents)}</p>
-          <p class="booking-item-ref">REF ${booking.reference} · ${booking.refund_cents
+          <p class="booking-item-ref">REF ${esc(booking.reference)} · ${booking.refund_cents
             ? `refunded ${money(booking.refund_cents)} of ${money(booking.total_cents)}`
-            : booking.payment_status.replace(/_/g, ' ')}</p>
+            : esc(booking.payment_status.replace(/_/g, ' '))}</p>
           ${refundHint ? `<p class="booking-item-note">${refundHint}</p>` : ''}
         </div>
-        ${cancellable ? `<button class="link-btn booking-cancel" data-cancel="${booking.reference}">Cancel booking</button>` : ''}
+        ${cancellable ? `<button class="link-btn booking-cancel" data-cancel="${esc(booking.reference)}">Cancel booking</button>` : ''}
       </article>`;
   }
 
