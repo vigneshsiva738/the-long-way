@@ -20,4 +20,8 @@ ignore = ["E501", "RUF001", "RUF002", "RUF003"]  # typographic apostrophes in co
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 addopts = "-q"
-filterwarnings = ["error::DeprecationWarning:app.*"]
+filterwarnings = [
+    "error::DeprecationWarning:app.*",
+    # Upstream: starlette's TestClient nudges toward httpx2. Remove once the client migrates.
+    "ignore:Using `httpx` with `starlette.testclient`",
+]

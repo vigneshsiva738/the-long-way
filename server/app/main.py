@@ -95,9 +95,9 @@ def create_app() -> FastAPI:
             "**Money** is always integer minor units (cents)."
         ),
         lifespan=lifespan,
-        docs_url="/docs",
-        redoc_url="/redoc",
-        openapi_url="/openapi.json",
+        docs_url=None if settings.is_production else "/docs",
+        redoc_url=None if settings.is_production else "/redoc",
+        openapi_url=None if settings.is_production else "/openapi.json",
         contact={"name": "The Long Way Engineering", "email": "eng@thelongway.co"},
         license_info={"name": "Proprietary"},
     )
