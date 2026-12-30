@@ -26,7 +26,7 @@ the-long-way/
 │   │   ├── seed.py          # idempotent demo catalogue + staff user
 │   │   ├── routers/         # auth, trips, bookings, webhooks, admin, ops
 │   │   └── services/        # pricing, booking engine, payments, email, catalogue
-│   ├── tests/               # 53 pytest cases (incl. an oversell race)
+│   ├── tests/               # 58 pytest cases (incl. an oversell race)
 │   ├── requirements.txt
 │   ├── Makefile
 │   ├── openapi.json
@@ -108,7 +108,7 @@ docker compose up --build -d
 * **Admin** — revenue/occupancy dashboard, booking search, refunds,
   trip/departure/promo CRUD, moderation queue, audit trail, maintenance jobs
 * **Ops** — request IDs, structured logs, security headers, rate limits,
-  health/ready probes, 53 tests, Docker image, OpenAPI export
+  health/ready probes, 58 tests, Docker image, OpenAPI export
 
 Full details, endpoint table and production checklist: [`server/README.md`](server/README.md).
 

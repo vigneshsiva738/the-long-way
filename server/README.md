@@ -103,7 +103,7 @@ enforced by database CHECK constraints as well as Pydantic.
 ## Tests
 
 ```bash
-cd server && python -m pytest -q      # 53 passed
+cd server && python -m pytest -q      # 58 passed
 ```
 
 Coverage includes auth rotation, catalogue filters, quote maths, idempotent
