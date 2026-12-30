@@ -1,8 +1,9 @@
 """Customer booking endpoints: create, list, inspect, pay, cancel."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Request, Response, status
-from sqlalchemy import func, select
+from sqlalchemy import select
 from sqlalchemy.orm import selectinload
 
 from ..config import settings
@@ -11,8 +12,14 @@ from ..errors import ConflictError, ForbiddenError, NotFoundError, PaymentError
 from ..models import Booking, Payment
 from ..ratelimit import limiter
 from ..schemas import (
-    BookingCreated, BookingOut, CancelBookingRequest, CreateBookingRequest, DepartureOut,
-    PaymentConfirmRequest, PaymentOut, TripSummary,
+    BookingCreated,
+    BookingOut,
+    CancelBookingRequest,
+    CreateBookingRequest,
+    DepartureOut,
+    PaymentConfirmRequest,
+    PaymentOut,
+    TripSummary,
 )
 from ..services import booking_service, catalog
 from ..services.notifications import email_service
@@ -51,8 +58,7 @@ def serialize(booking: Booking) -> BookingOut:
 def _owned(db, reference: str, user) -> Booking:
     booking = db.execute(
         select(Booking)
-        .options(selectinload(Booking.payments), selectinload(Booking.trip),
-                 selectinload(Booking.departure))
+        .options(selectinload(Booking.payments), selectinload(Booking.trip), selectinload(Booking.departure))
         .where(Booking.reference == reference.strip().upper())
     ).scalar_one_or_none()
     if booking is None:
@@ -62,8 +68,12 @@ def _owned(db, reference: str, user) -> Booking:
     return booking
 
 
-@router.post("", response_model=BookingCreated, status_code=status.HTTP_201_CREATED,
-             summary="Create a booking and hold the seats")
+@router.post(
+    "",
+    response_model=BookingCreated,
+    status_code=status.HTTP_201_CREATED,
+    summary="Create a booking and hold the seats",
+)
 @limiter.limit(settings.rate_limit_write)
 def create_booking(
     request: Request,
@@ -103,14 +113,20 @@ def create_booking(
 @router.get("", response_model=list[BookingOut], summary="My bookings")
 def my_bookings(user: CurrentUser, db: DbSession, paging: Paging):
     booking_service.expire_stale_holds(db)
-    rows = db.execute(
-        select(Booking)
-        .options(selectinload(Booking.payments), selectinload(Booking.trip),
-                 selectinload(Booking.departure))
-        .where(Booking.user_id == user.id)
-        .order_by(Booking.created_at.desc())
-        .limit(paging.per_page).offset(paging.offset)
-    ).scalars().all()
+    rows = (
+        db.execute(
+            select(Booking)
+            .options(
+                selectinload(Booking.payments), selectinload(Booking.trip), selectinload(Booking.departure)
+            )
+            .where(Booking.user_id == user.id)
+            .order_by(Booking.created_at.desc())
+            .limit(paging.per_page)
+            .offset(paging.offset)
+        )
+        .scalars()
+        .all()
+    )
     return [serialize(b) for b in rows]
 
 
@@ -120,8 +136,11 @@ def get_booking(reference: str, user: CurrentUser, db: DbSession):
     return serialize(booking)
 
 
-@router.post("/{reference}/payments/{payment_id}/confirm", response_model=BookingCreated,
-             summary="Confirm a payment (sandbox checkout)")
+@router.post(
+    "/{reference}/payments/{payment_id}/confirm",
+    response_model=BookingCreated,
+    summary="Confirm a payment (sandbox checkout)",
+)
 @limiter.limit(settings.rate_limit_write)
 def confirm_payment(
     request: Request,
@@ -141,7 +160,10 @@ def confirm_payment(
 
     try:
         payment, booking = booking_service.confirm_payment(
-            db, payment=payment, method=payload.payment_method, simulate=payload.simulate,
+            db,
+            payment=payment,
+            method=payload.payment_method,
+            simulate=payload.simulate,
             request_id=getattr(request.state, "request_id", None),
         )
     except PaymentError:
@@ -169,7 +191,10 @@ def cancel_booking(
 ):
     booking = _owned(db, reference, user)
     booking = booking_service.cancel_booking(
-        db, booking, reason=payload.reason, actor_id=user.id,
+        db,
+        booking,
+        reason=payload.reason,
+        actor_id=user.id,
         request_id=getattr(request.state, "request_id", None),
     )
     db.commit()
@@ -179,7 +204,11 @@ def cancel_booking(
 @router.get("/{reference}/receipt", summary="Receipt payload for the booking")
 def receipt(reference: str, user: CurrentUser, db: DbSession):
     booking = _owned(db, reference, user)
-    paid = sum(p.amount_cents for p in booking.payments if p.status in {"succeeded", "partially_refunded", "refunded"})
+    paid = sum(
+        p.amount_cents
+        for p in booking.payments
+        if p.status in {"succeeded", "partially_refunded", "refunded"}
+    )
     return {
         "reference": booking.reference,
         "issued_at": booking.created_at,
@@ -191,10 +220,15 @@ def receipt(reference: str, user: CurrentUser, db: DbSession):
             "travellers": booking.travellers,
         },
         "lines": [
-            {"description": f"{booking.trip.title} — {booking.travellers} traveller(s)",
-             "amount_cents": booking.subtotal_cents},
-            *([{"description": f"Promo {booking.promo_code}", "amount_cents": -booking.discount_cents}]
-              if booking.discount_cents else []),
+            {
+                "description": f"{booking.trip.title} — {booking.travellers} traveller(s)",
+                "amount_cents": booking.subtotal_cents,
+            },
+            *(
+                [{"description": f"Promo {booking.promo_code}", "amount_cents": -booking.discount_cents}]
+                if booking.discount_cents
+                else []
+            ),
             {"description": f"Tax ({settings.tax_rate_bps / 100:g}%)", "amount_cents": booking.tax_cents},
         ],
         "total_cents": booking.total_cents,

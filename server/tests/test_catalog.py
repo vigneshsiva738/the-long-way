@@ -1,7 +1,6 @@
 """Catalogue: search, filters, sorting, availability, reviews."""
-from __future__ import annotations
 
-from datetime import date
+from __future__ import annotations
 
 from tests.conftest import API
 
@@ -109,8 +108,12 @@ def test_public_reviews_are_verified(client):
 
 
 def test_review_requires_purchase(client, customer, admin):
-    payload = {"booking_reference": "TLW-NOPE00", "rating": 5,
-               "title": "Not a real booking", "body": "This should never be accepted by the API."}
+    payload = {
+        "booking_reference": "TLW-NOPE00",
+        "rating": 5,
+        "title": "Not a real booking",
+        "body": "This should never be accepted by the API.",
+    }
     response = client.post(f"{API}/reviews", headers=customer["headers"], json=payload)
     assert response.status_code == 404
 

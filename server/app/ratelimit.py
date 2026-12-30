@@ -1,4 +1,5 @@
 """Per-IP rate limiting (slowapi). Only applied to abuse-prone endpoints."""
+
 from __future__ import annotations
 
 from slowapi import Limiter

@@ -1,0 +1,23 @@
+[project]
+name = "the-long-way-api"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"
+extend-exclude = [".venv", "data"]
+
+[tool.ruff.lint]
+# Correctness, imports, modern syntax, bugbear and ruff's own checks.
+select = ["E4", "E7", "E9", "F", "I", "UP", "B", "RUF", "W"]
+# Line length is enforced by the formatter's intent, not by hard-failing prose.
+ignore = ["E501", "RUF001", "RUF002", "RUF003"]  # typographic apostrophes in copy are intentional
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["B011"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+filterwarnings = ["error::DeprecationWarning:app.*"]

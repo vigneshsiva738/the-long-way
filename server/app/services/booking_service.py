@@ -7,10 +7,11 @@ Seat inventory is mutated with a single conditional UPDATE
 oversell a departure, even without application-level locks. Every state
 change is written to the audit log.
 """
+
 from __future__ import annotations
 
 import logging
-from datetime import date, datetime, timedelta, timezone
+from datetime import UTC, date, datetime, timedelta
 
 from sqlalchemy import and_, case, func, select, update
 from sqlalchemy.orm import Session
@@ -27,13 +28,13 @@ log = logging.getLogger("app.bookings")
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def as_aware(value: datetime | None) -> datetime | None:
     if value is None:
         return None
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 # --------------------------------------------------------------------------- #
@@ -74,15 +75,22 @@ def release_seats(db: Session, departure_id: str, travellers: int) -> None:
     db.execute(
         update(Departure)
         .where(Departure.id == departure_id)
-        .values(seats_taken=case(
-            (Departure.seats_taken - travellers < 0, 0),
-            else_=Departure.seats_taken - travellers,
-        ))
+        .values(
+            seats_taken=case(
+                (Departure.seats_taken - travellers < 0, 0),
+                else_=Departure.seats_taken - travellers,
+            )
+        )
     )
     db.execute(
         update(Departure)
-        .where(and_(Departure.id == departure_id, Departure.status == "sold_out",
-                    Departure.seats_taken < Departure.capacity))
+        .where(
+            and_(
+                Departure.id == departure_id,
+                Departure.status == "sold_out",
+                Departure.seats_taken < Departure.capacity,
+            )
+        )
         .values(status="scheduled")
     )
     db.flush()
@@ -94,8 +102,11 @@ def release_seats(db: Session, departure_id: str, travellers: int) -> None:
 def redeem_promo(db: Session, code: str) -> None:
     result = db.execute(
         update(PromoCode)
-        .where(and_(PromoCode.code == code,
-                    (PromoCode.max_uses.is_(None)) | (PromoCode.uses < PromoCode.max_uses)))
+        .where(
+            and_(
+                PromoCode.code == code, (PromoCode.max_uses.is_(None)) | (PromoCode.uses < PromoCode.max_uses)
+            )
+        )
         .values(uses=PromoCode.uses + 1)
     )
     if result.rowcount != 1:
@@ -128,9 +139,7 @@ def create_booking(
             select(Booking).where(Booking.idempotency_key == idempotency_key)
         ).scalar_one_or_none()
         if existing:
-            payment = db.execute(
-                select(Payment).where(Payment.booking_id == existing.id)
-            ).scalars().first()
+            payment = db.execute(select(Payment).where(Payment.booking_id == existing.id)).scalars().first()
             return existing, payment, "payment"
 
     # 2. Validate references -------------------------------------------------
@@ -194,9 +203,20 @@ def create_booking(
     db.add(payment)
     db.flush()
 
-    _audit(db, user.id, "booking.created", "booking", booking.id,
-           {"total_cents": booking.total_cents, "travellers": travellers,
-            "departure_id": departure.id, "payment_option": payment_option}, request_id)
+    _audit(
+        db,
+        user.id,
+        "booking.created",
+        "booking",
+        booking.id,
+        {
+            "total_cents": booking.total_cents,
+            "travellers": travellers,
+            "departure_id": departure.id,
+            "payment_option": payment_option,
+        },
+        request_id,
+    )
 
     db.refresh(booking)
     email_service.booking_received(booking)
@@ -226,8 +246,9 @@ def mark_paid(
     db.flush()  # the aggregate below must see this success
 
     paid_total = db.execute(
-        select(func.coalesce(func.sum(Payment.amount_cents), 0))
-        .where(and_(Payment.booking_id == booking.id, Payment.status == "succeeded"))
+        select(func.coalesce(func.sum(Payment.amount_cents), 0)).where(
+            and_(Payment.booking_id == booking.id, Payment.status == "succeeded")
+        )
     ).scalar_one()
     booking.payment_status = "paid" if paid_total >= booking.total_cents else "requires_action"
     if booking.status == "pending":
@@ -235,8 +256,15 @@ def mark_paid(
         booking.confirmed_at = utcnow()
     booking.hold_expires_at = None
 
-    _audit(db, None, "booking.paid", "booking", booking.id,
-           {"amount_cents": payment.amount_cents, "provider_ref": payment.provider_ref}, request_id)
+    _audit(
+        db,
+        None,
+        "booking.paid",
+        "booking",
+        booking.id,
+        {"amount_cents": payment.amount_cents, "provider_ref": payment.provider_ref},
+        request_id,
+    )
     db.flush()
     db.refresh(booking)
     email_service.payment_receipt(booking, payment.amount_cents)
@@ -274,6 +302,7 @@ def confirm_payment(
 
 def payments_problem() -> AppError:
     from ..errors import PaymentError
+
     return PaymentError("The card was declined. Try another method or contact us.")
 
 
@@ -309,24 +338,35 @@ def cancel_booking(
                 continue
             payments.provider.refund(payment.provider_ref or "sbx", share)
             payment.refunded_cents += share
-            payment.status = "refunded" if payment.refunded_cents >= payment.amount_cents else "partially_refunded"
+            payment.status = (
+                "refunded" if payment.refunded_cents >= payment.amount_cents else "partially_refunded"
+            )
             refund_due -= share
 
-    total_refunded = booking.refund_cents + sum(
-        p.refunded_cents for p in booking.payments
-    )
+    total_refunded = booking.refund_cents + sum(p.refunded_cents for p in booking.payments)
     release_seats(db, booking.departure_id, booking.travellers)
     booking.status = "cancelled"
     booking.cancelled_at = utcnow()
     booking.cancellation_reason = reason
     booking.hold_expires_at = None
     booking.refund_cents = total_refunded
-    paid = sum(p.amount_cents for p in booking.payments if p.status in {"succeeded", "partially_refunded", "refunded"})
+    paid = sum(
+        p.amount_cents
+        for p in booking.payments
+        if p.status in {"succeeded", "partially_refunded", "refunded"}
+    )
     if total_refunded > 0:
         booking.payment_status = "refunded" if total_refunded >= paid else "partially_refunded"
 
-    _audit(db, actor_id, "booking.cancelled", "booking", booking.id,
-           {"refund_cents": total_refunded, "refund_bps": bps, "reason": reason}, request_id)
+    _audit(
+        db,
+        actor_id,
+        "booking.cancelled",
+        "booking",
+        booking.id,
+        {"refund_cents": total_refunded, "refund_bps": bps, "reason": reason},
+        request_id,
+    )
     db.flush()
     db.refresh(booking)
     email_service.booking_cancelled(booking)
@@ -361,13 +401,22 @@ def refund_booking(
             continue
         payments.provider.refund(payment.provider_ref or "sbx", share)
         payment.refunded_cents += share
-        payment.status = "refunded" if payment.refunded_cents >= payment.amount_cents else "partially_refunded"
+        payment.status = (
+            "refunded" if payment.refunded_cents >= payment.amount_cents else "partially_refunded"
+        )
         remaining -= share
 
     booking.refund_cents += amount
     booking.payment_status = "refunded" if booking.refund_cents >= paid else "partially_refunded"
-    _audit(db, actor_id, "booking.refunded", "booking", booking.id,
-           {"amount_cents": amount, "reason": reason}, request_id)
+    _audit(
+        db,
+        actor_id,
+        "booking.refunded",
+        "booking",
+        booking.id,
+        {"amount_cents": amount, "reason": reason},
+        request_id,
+    )
     db.flush()
     db.refresh(booking)
     return booking
@@ -379,9 +428,13 @@ def refund_booking(
 def expire_stale_holds(db: Session, *, now: datetime | None = None) -> int:
     """Release seats for unpaid bookings past their hold window."""
     now = now or utcnow()
-    stale = db.execute(
-        select(Booking).where(and_(Booking.status == "pending", Booking.hold_expires_at.is_not(None)))
-    ).scalars().all()
+    stale = (
+        db.execute(
+            select(Booking).where(and_(Booking.status == "pending", Booking.hold_expires_at.is_not(None)))
+        )
+        .scalars()
+        .all()
+    )
     expired = 0
     for booking in stale:
         if as_aware(booking.hold_expires_at) and as_aware(booking.hold_expires_at) < now:
@@ -400,11 +453,15 @@ def expire_stale_holds(db: Session, *, now: datetime | None = None) -> int:
 
 def complete_past_departures(db: Session) -> int:
     """Mark confirmed bookings whose departure has finished as completed."""
-    rows = db.execute(
-        select(Booking).join(Departure).where(
-            Booking.status == "confirmed", Departure.end_date < date.today()
+    rows = (
+        db.execute(
+            select(Booking)
+            .join(Departure)
+            .where(Booking.status == "confirmed", Departure.end_date < date.today())
         )
-    ).scalars().all()
+        .scalars()
+        .all()
+    )
     for booking in rows:
         booking.status = "completed"
     db.flush()
@@ -414,7 +471,22 @@ def complete_past_departures(db: Session) -> int:
 # --------------------------------------------------------------------------- #
 # Helpers
 # --------------------------------------------------------------------------- #
-def _audit(db: Session, actor_id: str | None, action: str, entity: str, entity_id: str | None,
-           meta: dict, request_id: str | None) -> None:
-    db.add(AuditLog(actor_id=actor_id, action=action, entity=entity, entity_id=entity_id,
-                    meta=meta or {}, request_id=request_id))
+def _audit(
+    db: Session,
+    actor_id: str | None,
+    action: str,
+    entity: str,
+    entity_id: str | None,
+    meta: dict,
+    request_id: str | None,
+) -> None:
+    db.add(
+        AuditLog(
+            actor_id=actor_id,
+            action=action,
+            entity=entity,
+            entity_id=entity_id,
+            meta=meta or {},
+            request_id=request_id,
+        )
+    )

@@ -3,6 +3,7 @@
 Every failure the API returns looks like:
     {"error": {"code": "...", "message": "...", "details": ..., "request_id": "..."}}
 """
+
 from __future__ import annotations
 
 import logging
@@ -20,8 +21,15 @@ class AppError(Exception):
     code = "bad_request"
     message = "Request could not be processed."
 
-    def __init__(self, message: str | None = None, *, details=None, code: str | None = None,
-                 status_code: int | None = None, headers: dict | None = None):
+    def __init__(
+        self,
+        message: str | None = None,
+        *,
+        details=None,
+        code: str | None = None,
+        status_code: int | None = None,
+        headers: dict | None = None,
+    ):
         self.message = message or self.message
         self.details = details
         self.code = code or self.code
@@ -76,8 +84,9 @@ def _request_id(request: Request) -> str:
 
 
 def _payload(code: str, message: str, details, request: Request) -> dict:
-    return {"error": {"code": code, "message": message,
-                      "details": details, "request_id": _request_id(request)}}
+    return {
+        "error": {"code": code, "message": message, "details": details, "request_id": _request_id(request)}
+    }
 
 
 def register_error_handlers(app: FastAPI) -> None:
@@ -92,8 +101,7 @@ def register_error_handlers(app: FastAPI) -> None:
     @app.exception_handler(RequestValidationError)
     async def _validation_error(request: Request, exc: RequestValidationError):
         details = [
-            {"field": ".".join(str(p) for p in err["loc"][1:]) or "body",
-             "issue": err["msg"]}
+            {"field": ".".join(str(p) for p in err["loc"][1:]) or "body", "issue": err["msg"]}
             for err in exc.errors()
         ]
         return JSONResponse(
@@ -103,8 +111,13 @@ def register_error_handlers(app: FastAPI) -> None:
 
     @app.exception_handler(StarletteHTTPException)
     async def _http_error(request: Request, exc: StarletteHTTPException):
-        code = {401: "unauthorized", 403: "forbidden", 404: "not_found",
-                405: "method_not_allowed", 429: "rate_limited"}.get(exc.status_code, "http_error")
+        code = {
+            401: "unauthorized",
+            403: "forbidden",
+            404: "not_found",
+            405: "method_not_allowed",
+            429: "rate_limited",
+        }.get(exc.status_code, "http_error")
         return JSONResponse(
             status_code=exc.status_code,
             content=_payload(code, str(exc.detail), None, request),

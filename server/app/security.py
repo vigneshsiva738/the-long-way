@@ -1,10 +1,11 @@
 """Password hashing, JWT issuing/verification and opaque token helpers."""
+
 from __future__ import annotations
 
 import hashlib
 import hmac
 import secrets
-from datetime import datetime, timedelta, timezone
+from datetime import UTC, datetime, timedelta
 from typing import Any
 
 import bcrypt
@@ -58,7 +59,7 @@ def _encode(payload: dict[str, Any]) -> str:
 
 
 def create_access_token(user_id: str, role: str, *, extra: dict | None = None) -> tuple[str, int]:
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     expires = now + timedelta(minutes=settings.access_token_ttl_minutes)
     payload = {
         "sub": user_id,

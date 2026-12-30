@@ -59,6 +59,16 @@ First boot seeds 6 journeys × 3 departures, 2 promo codes, 3 published reviews:
 * admin — `ops@thelongway.co` / `ChangeMe2027!`
 * customer — `maya@example.com` / `Traveller2027!`
 
+## Development
+
+All changes follow [`docs/DEV_LOOP.md`](docs/DEV_LOOP.md): one branch per change,
+merged to `main` with `--no-ff`, and `make -C server gate` green before every push.
+
+```bash
+make -C server install   # venv + pinned dependencies
+make -C server gate      # ruff check + ruff format --check + pytest + client tests
+```
+
 ## Split hosting (client and server apart)
 
 The client is plain HTML/CSS/JS — drop `client/` on Netlify, Vercel, S3 or

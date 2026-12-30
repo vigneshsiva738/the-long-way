@@ -3,9 +3,10 @@
 All money is integer cents. Tax is applied after discounts (EU-style tax
 inclusive display is out of scope; the API is explicit about the breakdown).
 """
+
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 
 from sqlalchemy import select
 from sqlalchemy.orm import Session
@@ -21,13 +22,13 @@ class PromoInvalid(AppError):
 
 
 def _now() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 def _aware(value: datetime | None) -> datetime | None:
     if value is None:
         return None
-    return value if value.tzinfo else value.replace(tzinfo=timezone.utc)
+    return value if value.tzinfo else value.replace(tzinfo=UTC)
 
 
 def cancellation_policy() -> list[dict]:
@@ -45,7 +46,7 @@ def cancellation_policy() -> list[dict]:
 
 def refund_bps_for(days_before_departure: int, tiers: list | None = None) -> int:
     """Highest tier whose threshold the booking still meets."""
-    table = tiers or [p["refund_bps"] if isinstance(p, dict) else p for p in settings.refund_tiers]
+    tiers or [p["refund_bps"] if isinstance(p, dict) else p for p in settings.refund_tiers]
     thresholds = [t for t in settings.refund_tiers]
     for days, bps in thresholds:
         if days_before_departure >= days:
@@ -53,7 +54,9 @@ def refund_bps_for(days_before_departure: int, tiers: list | None = None) -> int
     return 0
 
 
-def resolve_promo(db: Session, code: str | None, trip_id: str, subtotal_cents: int) -> tuple[PromoCode | None, int]:
+def resolve_promo(
+    db: Session, code: str | None, trip_id: str, subtotal_cents: int
+) -> tuple[PromoCode | None, int]:
     """Return (promo, discount_cents). Raises PromoInvalid when unusable."""
     if not code:
         return None, 0
@@ -70,9 +73,7 @@ def resolve_promo(db: Session, code: str | None, trip_id: str, subtotal_cents: i
     if promo.trip_ids and trip_id not in promo.trip_ids:
         raise PromoInvalid("That promo code doesn’t apply to this journey.")
     if subtotal_cents < promo.min_subtotal_cents:
-        raise PromoInvalid(
-            f"Spend at least ${promo.min_subtotal_cents / 100:,.0f} to use this code."
-        )
+        raise PromoInvalid(f"Spend at least ${promo.min_subtotal_cents / 100:,.0f} to use this code.")
     if promo.kind == "percent":
         discount = subtotal_cents * promo.value // 10000
     else:

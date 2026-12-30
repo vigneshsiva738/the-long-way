@@ -3,14 +3,24 @@
 Money is always stored as integer minor units (cents) to avoid float drift.
 All timestamps are timezone-aware UTC.
 """
+
 from __future__ import annotations
 
 import uuid
-from datetime import date, datetime, timezone
+from datetime import UTC, date, datetime
 
 from sqlalchemy import (
-    Boolean, CheckConstraint, Date, DateTime, ForeignKey, Index, Integer,
-    JSON, String, Text, UniqueConstraint,
+    JSON,
+    Boolean,
+    CheckConstraint,
+    Date,
+    DateTime,
+    ForeignKey,
+    Index,
+    Integer,
+    String,
+    Text,
+    UniqueConstraint,
 )
 from sqlalchemy.orm import Mapped, mapped_column, relationship
 
@@ -22,7 +32,7 @@ def new_id() -> str:
 
 
 def utcnow() -> datetime:
-    return datetime.now(timezone.utc)
+    return datetime.now(UTC)
 
 
 class TimestampMixin:
@@ -48,8 +58,8 @@ class User(TimestampMixin, Base):
     marketing_opt_in: Mapped[bool] = mapped_column(Boolean, default=False, nullable=False)
     last_login_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
 
-    bookings: Mapped[list["Booking"]] = relationship(back_populates="user")
-    reviews: Mapped[list["Review"]] = relationship(back_populates="user")
+    bookings: Mapped[list[Booking]] = relationship(back_populates="user")
+    reviews: Mapped[list[Review]] = relationship(back_populates="user")
 
     __table_args__ = (CheckConstraint("role IN ('customer','admin','support')", name="ck_user_role"),)
 
@@ -64,7 +74,9 @@ class RefreshToken(Base):
     __tablename__ = "refresh_tokens"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
     token_hash: Mapped[str] = mapped_column(String(64), unique=True, index=True, nullable=False)
     expires_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), nullable=False)
     revoked_at: Mapped[datetime | None] = mapped_column(DateTime(timezone=True))
@@ -80,7 +92,7 @@ class RefreshToken(Base):
 class Trip(TimestampMixin, Base):
     __tablename__ = "trips"
 
-    id: Mapped[str] = mapped_column(String(48), primary_key=True)          # slug id
+    id: Mapped[str] = mapped_column(String(48), primary_key=True)  # slug id
     slug: Mapped[str] = mapped_column(String(80), unique=True, index=True, nullable=False)
     title: Mapped[str] = mapped_column(String(160), nullable=False)
     destination: Mapped[str] = mapped_column(String(160), nullable=False)
@@ -103,10 +115,10 @@ class Trip(TimestampMixin, Base):
     is_published: Mapped[bool] = mapped_column(Boolean, default=True, index=True, nullable=False)
     sort_weight: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
 
-    departures: Mapped[list["Departure"]] = relationship(
+    departures: Mapped[list[Departure]] = relationship(
         back_populates="trip", cascade="all, delete-orphan", order_by="Departure.start_date"
     )
-    reviews: Mapped[list["Review"]] = relationship(back_populates="trip", cascade="all, delete-orphan")
+    reviews: Mapped[list[Review]] = relationship(back_populates="trip", cascade="all, delete-orphan")
 
     __table_args__ = (
         CheckConstraint("base_price_cents >= 0", name="ck_trip_price"),
@@ -121,7 +133,9 @@ class Departure(TimestampMixin, Base):
     __tablename__ = "departures"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
-    trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True, nullable=False)
+    trip_id: Mapped[str] = mapped_column(
+        ForeignKey("trips.id", ondelete="CASCADE"), index=True, nullable=False
+    )
     start_date: Mapped[date] = mapped_column(Date, index=True, nullable=False)
     end_date: Mapped[date] = mapped_column(Date, nullable=False)
     price_cents: Mapped[int] = mapped_column(Integer, nullable=False)
@@ -130,7 +144,7 @@ class Departure(TimestampMixin, Base):
     status: Mapped[str] = mapped_column(String(20), default="scheduled", nullable=False)
 
     trip: Mapped[Trip] = relationship(back_populates="departures")
-    bookings: Mapped[list["Booking"]] = relationship(back_populates="departure")
+    bookings: Mapped[list[Booking]] = relationship(back_populates="departure")
 
     __table_args__ = (
         UniqueConstraint("trip_id", "start_date", name="uq_departure_trip_date"),
@@ -155,8 +169,8 @@ class PromoCode(TimestampMixin, Base):
     __tablename__ = "promo_codes"
 
     code: Mapped[str] = mapped_column(String(40), primary_key=True)
-    kind: Mapped[str] = mapped_column(String(10), nullable=False)     # percent | fixed
-    value: Mapped[int] = mapped_column(Integer, nullable=False)       # bps or cents
+    kind: Mapped[str] = mapped_column(String(10), nullable=False)  # percent | fixed
+    value: Mapped[int] = mapped_column(Integer, nullable=False)  # bps or cents
     min_subtotal_cents: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
     max_uses: Mapped[int | None] = mapped_column(Integer)
     uses: Mapped[int] = mapped_column(Integer, default=0, nullable=False)
@@ -173,9 +187,15 @@ class Booking(TimestampMixin, Base):
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
     reference: Mapped[str] = mapped_column(String(20), unique=True, index=True, nullable=False)
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="RESTRICT"), index=True, nullable=False)
-    trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="RESTRICT"), index=True, nullable=False)
-    departure_id: Mapped[str] = mapped_column(ForeignKey("departures.id", ondelete="RESTRICT"), index=True, nullable=False)
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="RESTRICT"), index=True, nullable=False
+    )
+    trip_id: Mapped[str] = mapped_column(
+        ForeignKey("trips.id", ondelete="RESTRICT"), index=True, nullable=False
+    )
+    departure_id: Mapped[str] = mapped_column(
+        ForeignKey("departures.id", ondelete="RESTRICT"), index=True, nullable=False
+    )
 
     travellers: Mapped[int] = mapped_column(Integer, nullable=False)
     contact_name: Mapped[str] = mapped_column(String(120), nullable=False)
@@ -203,7 +223,7 @@ class Booking(TimestampMixin, Base):
     user: Mapped[User] = relationship(back_populates="bookings")
     trip: Mapped[Trip] = relationship()
     departure: Mapped[Departure] = relationship(back_populates="bookings")
-    payments: Mapped[list["Payment"]] = relationship(
+    payments: Mapped[list[Payment]] = relationship(
         back_populates="booking", cascade="all, delete-orphan", order_by="Payment.created_at"
     )
 
@@ -225,7 +245,9 @@ class Payment(Base):
     __tablename__ = "payments"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
-    booking_id: Mapped[str] = mapped_column(ForeignKey("bookings.id", ondelete="CASCADE"), index=True, nullable=False)
+    booking_id: Mapped[str] = mapped_column(
+        ForeignKey("bookings.id", ondelete="CASCADE"), index=True, nullable=False
+    )
     provider: Mapped[str] = mapped_column(String(30), default="sandbox", nullable=False)
     provider_ref: Mapped[str | None] = mapped_column(String(120), index=True)
     client_secret: Mapped[str | None] = mapped_column(String(120))
@@ -273,9 +295,15 @@ class Review(TimestampMixin, Base):
     __tablename__ = "reviews"
 
     id: Mapped[str] = mapped_column(String(32), primary_key=True, default=new_id)
-    trip_id: Mapped[str] = mapped_column(ForeignKey("trips.id", ondelete="CASCADE"), index=True, nullable=False)
-    user_id: Mapped[str] = mapped_column(ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False)
-    booking_id: Mapped[str] = mapped_column(ForeignKey("bookings.id", ondelete="CASCADE"), unique=True, nullable=False)
+    trip_id: Mapped[str] = mapped_column(
+        ForeignKey("trips.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    user_id: Mapped[str] = mapped_column(
+        ForeignKey("users.id", ondelete="CASCADE"), index=True, nullable=False
+    )
+    booking_id: Mapped[str] = mapped_column(
+        ForeignKey("bookings.id", ondelete="CASCADE"), unique=True, nullable=False
+    )
     rating: Mapped[int] = mapped_column(Integer, nullable=False)
     title: Mapped[str] = mapped_column(String(140), nullable=False)
     body: Mapped[str] = mapped_column(Text, nullable=False)

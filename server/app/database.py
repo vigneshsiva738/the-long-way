@@ -1,4 +1,5 @@
 """SQLAlchemy engine + session management (works with SQLite and Postgres)."""
+
 from __future__ import annotations
 
 from collections.abc import Iterator
@@ -32,6 +33,7 @@ engine = create_engine(
 )
 
 if settings.database_url.startswith("sqlite"):
+
     @event.listens_for(engine, "connect")
     def _sqlite_pragmas(dbapi_connection, _record):  # pragma: no cover - driver hook
         cursor = dbapi_connection.cursor()
@@ -59,4 +61,5 @@ def get_db() -> Iterator[Session]:
 
 def init_db() -> None:
     from . import models  # noqa: F401  (register mappers)
+
     Base.metadata.create_all(bind=engine)

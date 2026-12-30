@@ -1,4 +1,5 @@
 """Newsletter capture and lightweight site settings."""
+
 from __future__ import annotations
 
 from fastapi import APIRouter, Request, Response, status
@@ -13,8 +14,9 @@ from ..schemas import NewsletterRequest
 router = APIRouter(tags=["engagement"])
 
 
-@router.post("/newsletter", status_code=status.HTTP_202_ACCEPTED,
-             summary="Subscribe to Field Notes (idempotent)")
+@router.post(
+    "/newsletter", status_code=status.HTTP_202_ACCEPTED, summary="Subscribe to Field Notes (idempotent)"
+)
 @limiter.limit(settings.rate_limit_write)
 def subscribe(request: Request, response: Response, payload: NewsletterRequest, db: DbSession):
     email = str(payload.email).lower().strip()
