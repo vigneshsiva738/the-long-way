@@ -128,20 +128,20 @@
 
   function cardHTML(trip) {
     return `
-      <article class="trip-card reveal is-visible" data-id="${trip.id}" data-category="${trip.category}">
+      <article class="trip-card reveal is-visible" data-id="${esc(trip.id)}" data-category="${esc(trip.category)}">
         <div class="trip-media">
-          <img src="${trip.image}" alt="${trip.title}" loading="lazy" />
-          <span class="trip-badge">${trip.badge}</span>
-          <span class="trip-rating">★ ${trip.rating}</span>
+          <img src="${esc(trip.image)}" alt="${esc(trip.title)}" loading="lazy" />
+          <span class="trip-badge">${esc(trip.badge)}</span>
+          <span class="trip-rating">★ ${esc(trip.rating)}</span>
         </div>
         <div class="trip-body">
-          <span class="trip-location">${trip.location}</span>
-          <h3>${trip.title}</h3>
-          <p class="trip-desc">${trip.desc}</p>
-          <div class="trip-specs"><span>${trip.duration}</span><span>·</span><span>${trip.group}</span></div>
+          <span class="trip-location">${esc(trip.location)}</span>
+          <h3>${esc(trip.title)}</h3>
+          <p class="trip-desc">${esc(trip.desc)}</p>
+          <div class="trip-specs"><span>${esc(trip.duration)}</span><span>·</span><span>${esc(trip.group)}</span></div>
           <div class="trip-bottom">
             <div><span>From / person</span><strong>$${trip.price.toLocaleString()}</strong></div>
-            <button class="trip-open" data-open-trip="${trip.id}">View itinerary &#8594;</button>
+            <button class="trip-open" data-open-trip="${esc(trip.id)}">View itinerary &#8594;</button>
           </div>
         </div>
       </article>`;
@@ -214,7 +214,7 @@
     $('#tripModalMeta').textContent = `${trip.location.toUpperCase()} · ${trip.duration.toUpperCase()}`;
     $('#tripModalTitle').textContent = trip.title;
     $('#tripModalDesc').textContent = trip.desc;
-    $('#tripModalIncludes').innerHTML = trip.includes.map(i => `<span>${i}</span>`).join('');
+    $('#tripModalIncludes').innerHTML = trip.includes.map(i => `<span>${esc(i)}</span>`).join('');
     $('#tripModalPrice').textContent = `$${trip.price.toLocaleString()}`;
     tripModal.hidden = false;
     document.body.style.overflow = 'hidden';
@@ -256,14 +256,14 @@
     const best = scored[0].trip;
     const match = Math.min(99, 78 + Math.round(scored[0].score / 2.4));
     $('#finderResult').innerHTML = `
-      <img src="${best.image}" alt="${best.title}" />
+      <img src="${esc(best.image)}" alt="${esc(best.title)}" />
       <div class="finder-result-body">
         <span class="finder-match">✳ ${match}% MATCH FOR YOU</span>
-        <h3>${best.title}</h3>
-        <p>${best.location} · ${best.duration} · ${paceLabels[finderState.pace]} pace</p>
+        <h3>${esc(best.title)}</h3>
+        <p>${esc(best.location)} · ${esc(best.duration)} · ${paceLabels[finderState.pace]} pace</p>
         <div class="finder-result-foot">
           <div><small>FROM / PERSON</small><strong>$${best.price.toLocaleString()}</strong></div>
-          <button class="btn btn-lime" data-open-trip="${best.id}">View trip &#8599;</button>
+          <button class="btn btn-lime" data-open-trip="${esc(best.id)}">View trip &#8599;</button>
         </div>
       </div>`;
   }
