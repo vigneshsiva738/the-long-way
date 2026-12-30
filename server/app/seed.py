@@ -514,3 +514,14 @@ def seed_if_empty(db: Session) -> bool:
     db.flush()
     log.info("seed_created")
     return True
+
+
+if __name__ == "__main__":  # python -m app.seed — run once per database, before the API starts
+    from .database import SessionLocal, init_db
+
+    init_db()
+    with SessionLocal() as session:
+        created = seed_if_empty(session)
+        ensure_admin(session)
+        session.commit()
+    print("seeded catalogue" if created else "catalogue already present", "· admin ensured")

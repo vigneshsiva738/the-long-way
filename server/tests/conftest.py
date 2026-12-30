@@ -9,7 +9,7 @@ from pathlib import Path
 
 _TMP = Path(tempfile.mkdtemp(prefix="tlw-tests-"))
 os.environ.setdefault("DATABASE_URL", f"sqlite:///{_TMP / 'test.db'}")
-os.environ.setdefault("JWT_SECRET", "test-secret-not-for-production")
+os.environ.setdefault("JWT_SECRET", "test-secret-not-for-production-0123456789abcdef")
 os.environ.setdefault("RATE_LIMIT_AUTH", "1000/minute")
 os.environ.setdefault("RATE_LIMIT_WRITE", "1000/minute")
 os.environ.setdefault("RATE_LIMIT_PUBLIC", "1000/minute")

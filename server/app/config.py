@@ -16,6 +16,11 @@ CLIENT_DIR = Path(os.getenv("CLIENT_DIR", PROJECT_ROOT / "client"))
 DATA_DIR = Path(os.getenv("DATA_DIR", BASE_DIR / "data"))
 
 
+MIN_JWT_SECRET_BYTES = 32
+DEFAULT_ADMIN_PASSWORD = "ChangeMe2027!"
+DEFAULT_WEBHOOK_SECRETS = frozenset({"whsec_dev_sandbox", "whsec_change_me"})
+
+
 def _bool(name: str, default: bool = False) -> bool:
     raw = os.getenv(name)
     if raw is None:
@@ -93,9 +98,25 @@ class Settings:
     def is_production(self) -> bool:
         return self.environment.lower() in {"production", "prod"}
 
+    def production_problems(self) -> list[str]:
+        """Everything that must be fixed before this configuration may serve traffic."""
+        if not self.is_production:
+            return []
+        problems: list[str] = []
+        if self.jwt_secret.startswith("dev-") or len(self.jwt_secret.encode("utf-8")) < MIN_JWT_SECRET_BYTES:
+            problems.append(
+                f"JWT_SECRET must be at least {MIN_JWT_SECRET_BYTES} bytes and not a development value"
+            )
+        if self.admin_password == DEFAULT_ADMIN_PASSWORD:
+            problems.append("ADMIN_PASSWORD must be changed from the development default")
+        if self.payment_webhook_secret in DEFAULT_WEBHOOK_SECRETS:
+            problems.append("PAYMENT_WEBHOOK_SECRET must be changed from the development default")
+        return problems
+
     def validate_for_production(self) -> None:
-        if self.is_production and self.jwt_secret.startswith("dev-"):
-            raise RuntimeError("JWT_SECRET must be set in production")
+        problems = self.production_problems()
+        if problems:
+            raise RuntimeError("Refusing to start in production: " + "; ".join(problems))
 
 
 settings = Settings()

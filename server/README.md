@@ -126,7 +126,10 @@ matches: intent → client secret → signed webhook → refund).
 
 ### Production checklist
 
-- [ ] `JWT_SECRET` set to 48+ random bytes (startup refuses dev default in prod)
+- [x] Startup refuses production with a short/dev `JWT_SECRET`, the default `ADMIN_PASSWORD` or the default `PAYMENT_WEBHOOK_SECRET` (all problems reported together)
+- [x] API docs (`/docs`, `/redoc`, `/openapi.json`) are not served in production
+- [x] Seed once with `python -m app.seed`; the compose stack sets `SEED_ON_STARTUP=false` so workers never race
+- [ ] `JWT_SECRET` generated with `python -c "import secrets; print(secrets.token_urlsafe(48))"`, stored in a secret manager
 - [ ] Postgres URL + automated backups
 - [ ] Redis-backed rate-limit storage (`ratelimit.py`) across replicas
 - [ ] Real email driver (SES/Postmark/Resend) in `services/notifications.py`
